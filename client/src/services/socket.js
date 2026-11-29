@@ -21,12 +21,8 @@ const getSocketUrl = () => {
     ''
   ).trim();
 
-  // If pointing to outdated host, redirect to live Render deployment
-  if (url.includes('cravecourier-api.onrender.com')) {
-    return LIVE_BACKEND_URL;
-  }
-
-  if (import.meta.env.PROD && (url.includes('localhost') || url.includes('127.0.0.1'))) {
+  // In production builds, always target the canonical live backend unless explicitly pointing to cravecourier-v2.onrender.com
+  if (import.meta.env.PROD && (!url || !url.includes('cravecourier-v2.onrender.com'))) {
     return LIVE_BACKEND_URL;
   }
 
