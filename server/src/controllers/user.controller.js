@@ -1,7 +1,14 @@
+import jwt from 'jsonwebtoken';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiResponse } from '../utils/ApiResponse.js';
 import { ApiError } from '../utils/ApiError.js';
 import { User } from '../models/User.model.js';
+import { Order } from '../models/Order.model.js';
+import { ENV } from '../config/env.js';
+import {
+  calculateDeliveryFeeByDistance,
+  isCustomerFirstOrder,
+} from '../utils/deliveryPricing.js';
 
 // Central Crave Hub Coordinates [Longitude, Latitude]
 // Pizza 65 & Crave Hub: Imli Ke Pass, Main Road, Chirgaon, Jhansi, UP (Pincode: 284301)
@@ -213,9 +220,19 @@ export const checkDeliveryRadius = asyncHandler(async (req, res) => {
   const distanceKm = calculateHaversineDistanceKm(STORE_HUB_COORDINATES, coordinates);
   const isDeliverable = distanceKm <= MAX_DELIVERY_RADIUS_KM;
 
+  let userId = req.user?._id || null;
+  if (!userId && req.headers.authorization?.startsWith('Bearer ')) {
+    try {
+      const decoded = jwt.verify(req.headers.authorization.split(' ')[1], ENV.JWT_ACCESS_SECRET);
+      userId = decoded?._id || null;
+    } catch {
+      userId = null;
+    }
+  }
+
+  const isFirstOrder = await isCustomerFirstOrder(Order, userId);
   const estimatedMinutes = Math.min(45, Math.max(15, 15 + Math.round(distanceKm * 2.5)));
-  // Delivery Fee Rule: 1km Free Delivery (₹0), beyond 1km ₹20 delivery charge, nothing else charged
-  const deliveryFee = distanceKm <= 1.0 ? 0 : 20;
+  const deliveryFee = calculateDeliveryFeeByDistance(distanceKm, isFirstOrder);
 
   return res.status(200).json(
     new ApiResponse(
@@ -224,15 +241,18 @@ export const checkDeliveryRadius = asyncHandler(async (req, res) => {
         deliverable: isDeliverable,
         distanceKm,
         deliveryFee,
+        isFirstOrder,
         maxRadiusKm: MAX_DELIVERY_RADIUS_KM,
         estimatedMinutes,
         hubCoordinates: STORE_HUB_COORDINATES,
         destinationCoordinates: coordinates,
       },
       isDeliverable
-        ? distanceKm <= 1.0
+        ? isFirstOrder
+          ? 'First Order Offer: FREE Delivery regardless of distance!'
+          : deliveryFee === 0
           ? `Great news! You are within 1 km (${distanceKm} km) — enjoy FREE Delivery!`
-          : `Address is ${distanceKm} km away — Flat ₹20 Delivery Charge applies.`
+          : `Address is ${distanceKm} km away — ₹${deliveryFee} Delivery Charge applies.`
         : `Sorry, this address is ${distanceKm}km away, which exceeds our ${MAX_DELIVERY_RADIUS_KM}km delivery zone.`
     )
   );

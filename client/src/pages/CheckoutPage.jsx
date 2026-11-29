@@ -275,9 +275,7 @@ export default function CheckoutPage() {
   };
 
   const effectiveDeliveryFee = deliveryRadiusInfo
-    ? deliveryRadiusInfo.distanceKm <= 1.0
-      ? 0
-      : 20
+    ? Number(deliveryRadiusInfo.deliveryFee ?? 0)
     : totals.deliveryFee;
 
   const effectiveGrandTotal = Math.max(
@@ -584,9 +582,11 @@ export default function CheckoutPage() {
                 <Truck className="h-4 w-4 flex-shrink-0" />
                 <span>
                   {deliveryRadiusInfo.deliverable
-                    ? `${deliveryRadiusInfo.distanceKm} km from CraveCourier Hub (${
-                        deliveryRadiusInfo.distanceKm <= 1 ? 'Free Delivery' : '₹20 Delivery'
-                      })`
+                    ? deliveryRadiusInfo.isFirstOrder
+                      ? `First Order Offer: FREE Delivery (${deliveryRadiusInfo.distanceKm} km)`
+                      : `${deliveryRadiusInfo.distanceKm} km from CraveCourier Hub (${
+                          effectiveDeliveryFee === 0 ? 'Free Delivery' : `₹${effectiveDeliveryFee} Delivery`
+                        })`
                     : `Outside 20km delivery zone (${deliveryRadiusInfo.distanceKm} km)`}
                 </span>
               </div>

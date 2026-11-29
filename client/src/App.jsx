@@ -40,6 +40,7 @@ const OrderDetailPage = lazy(() => import('./pages/OrderDetailPage'));
 const DeliveryDashboard = lazy(() => import('./pages/DeliveryDashboard'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const AccountPage = lazy(() => import('./pages/AccountPage'));
+const PoliciesPage = lazy(() => import('./pages/PoliciesPage'));
 
 // Authentication Pages
 const LoginPage = lazy(() => import('./pages/LoginPage'));
@@ -98,6 +99,7 @@ function AppLayout() {
               <Route path="/admin/login" element={<AdminLoginPage />} />
               <Route path="/verify-email" element={<VerifyEmailPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/policies" element={<PoliciesPage />} />
 
               {/* Customer Storefront (Home) - Protected */}
               <Route
@@ -250,7 +252,11 @@ function AppLayout() {
 
       {!isAdminRoute && !isPartnerRoute && (
         <footer className="hidden md:block bg-white dark:bg-slate-900 border-t border-neutral-200 dark:border-slate-800 py-4 px-4 text-center text-xs text-neutral-400 dark:text-slate-500 safe-bottom transition-colors duration-200">
-          Crave Food & Grocery Delivery &bull; Modern Design System &bull; Production Architecture
+          Crave Food & Grocery Delivery &bull;{' '}
+          <a href="/policies" className="underline hover:text-brand-500">
+            Delivery &amp; Pricing Policy
+          </a>{' '}
+          &bull; Production Architecture
         </footer>
       )}
     </div>
