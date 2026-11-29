@@ -20,9 +20,12 @@ router.post('/create-intent', protect, createPaymentIntent);
 router.post('/confirm', protect, confirmStripePayment);
 router.post('/create-cod-order', protect, createCodOrder);
 
-// 3. Razorpay Endpoints (UPI, Cards, NetBanking, Wallets)
+// 3. Razorpay Endpoints (UPI, NetBanking, Wallets) + compatible aliases
 router.post('/razorpay/create-order', protect, createRazorpayOrder);
+router.post('/razorpay/order', protect, createRazorpayOrder);
+router.post('/create-razorpay-order', protect, createRazorpayOrder);
 router.post('/razorpay/verify', protect, verifyRazorpayPayment);
+router.post('/verify-razorpay', protect, verifyRazorpayPayment);
 
 // 4. Admin-Triggered Refunds
 router.post('/refund/:orderId', protect, authorize('admin'), refundOrder);
