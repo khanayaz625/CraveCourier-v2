@@ -11,6 +11,7 @@ import BottomNav from './components/BottomNav';
 import FloatingCartButton from './components/FloatingCartButton';
 import InstallPwaPrompt from './components/InstallPwaPrompt';
 import ApkUpdatePrompt from './components/ApkUpdatePrompt';
+import PermissionPromptModal from './components/PermissionPromptModal';
 import FirstTimeSignupModal from './components/FirstTimeSignupModal';
 import AuthRequiredModal from './components/AuthRequiredModal';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -240,6 +241,9 @@ function AppLayout() {
 
       {/* Conditional APK Update Prompt (only shown in native APK when a newer version is pushed) */}
       <ApkUpdatePrompt />
+
+      {/* Background Activity, Notifications & Live GPS Permission Prompt */}
+      <PermissionPromptModal />
 
       {/* Mobile Sticky Bottom Navigation Bar (md:hidden) */}
       <BottomNav />

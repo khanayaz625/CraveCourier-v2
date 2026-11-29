@@ -228,3 +228,50 @@ export const releaseBackgroundRunning = async () => {
     } catch {}
   }
 };
+
+/**
+ * Requests GPS location permission and enables live GPS tracking
+ */
+export const requestGpsPermissionAndEnableTracking = () =>
+  new Promise((resolve) => {
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+      resolve({ granted: false, reason: 'unsupported' });
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        try {
+          localStorage.setItem('crave_gps_enabled', 'true');
+          localStorage.setItem(
+            'crave_last_gps',
+            JSON.stringify({
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              updatedAt: Date.now(),
+            })
+          );
+        } catch {}
+        resolve({
+          granted: true,
+          coords: [pos.coords.longitude, pos.coords.latitude],
+        });
+      },
+      (err) => {
+        resolve({ granted: false, reason: err?.message || 'denied' });
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+    );
+  });
+
+/**
+ * Requests Notifications + Background Activity + Live GPS permissions together
+ */
+export const requestAllAppPermissions = async () => {
+  const [notif, bg, gps] = await Promise.all([
+    requestPushPermission(),
+    requestBackgroundRunning(),
+    requestGpsPermissionAndEnableTracking(),
+  ]);
+  return { notif, bg, gps };
+};

@@ -10,6 +10,7 @@ import {
 import {
   showClientPushNotification,
   requestPushPermission,
+  requestAllAppPermissions,
   getNotificationPermissionStatus,
   requestBackgroundRunning,
   releaseBackgroundRunning,
@@ -36,16 +37,16 @@ export const useNotificationStore = create((set, get) => ({
     return status;
   },
 
-  // Request native system notification permissions + unlock chime audio
+  // Request native system notification, background activity & GPS permissions + unlock chime audio
   requestPermission: async () => {
     unlockAudio();
-    const res = await requestPushPermission();
+    const { notif } = await requestAllAppPermissions();
     const updated = await getNotificationPermissionStatus();
     set({ permission: updated });
-    if (res?.granted) {
+    if (notif?.granted) {
       playGenericNotificationSound();
     }
-    return res;
+    return notif;
   },
 
   // Toggle Background Live Tracking & Screen WakeLock

@@ -97,7 +97,7 @@ export default function SearchBar({ placeholder = 'Search burgers, pizzas, fresh
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => query.length >= 2 && setIsOpen(true)}
           placeholder={placeholder}
-          className="block w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm bg-white border border-neutral-200 rounded-2xl shadow-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all placeholder:text-neutral-400"
+          className="block w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm text-neutral-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-neutral-200 dark:border-slate-700 rounded-2xl shadow-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all placeholder:text-neutral-400"
         />
         {query && (
           <button
@@ -115,7 +115,7 @@ export default function SearchBar({ placeholder = 'Search burgers, pizzas, fresh
 
       {/* Autocomplete Dropdown */}
       {isOpen && (suggestions.products.length > 0 || suggestions.categories.length > 0) && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-neutral-200/80 overflow-hidden z-50 divide-y divide-neutral-100 max-h-96 overflow-y-auto">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-900 text-neutral-900 dark:text-slate-100 rounded-2xl shadow-2xl border border-neutral-200/80 dark:border-slate-800 overflow-hidden z-50 divide-y divide-neutral-100 dark:divide-slate-800 max-h-96 overflow-y-auto">
           {/* Matching Categories */}
           {suggestions.categories.length > 0 && (
             <div className="p-2 bg-neutral-50/50">
