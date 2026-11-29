@@ -170,10 +170,10 @@ export default function ProductListingPage() {
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-bold tracking-wide">
                 <Compass className="h-3.5 w-3.5 text-amber-200" />
-                <span>Explore CraveCourier Menu</span>
+                <span>CraveCourier Menu</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-black font-heading tracking-tight leading-tight">
-                Discover Fresh Cravings
+                Fresh Cravings Menu
               </h1>
               <p className="text-xs sm:text-sm text-orange-50/90 max-w-lg">
                 Hand-tossed pizzas, crispy burgers, loaded fries &amp; daily essentials delivered in ~20 mins.
@@ -211,7 +211,7 @@ export default function ProductListingPage() {
       </section>
 
       {/* Search + Filter & Sort Bar */}
-      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-neutral-200/80 dark:border-slate-800 shadow-soft flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+      <div className="relative z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-neutral-200/80 dark:border-slate-800 shadow-soft flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
         <div className="flex-1">
           <SearchBar placeholder="Search pizzas, burgers, sandwiches, fries, groceries..." initialValue={search} />
         </div>
@@ -252,7 +252,7 @@ export default function ProductListingPage() {
       </div>
 
       {/* Visual Category Carousel Cards */}
-      <div className="relative">
+      <div className="relative z-10">
         <div className="flex items-center space-x-2.5 overflow-x-auto pb-1.5 scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-0.5">
           <button
             type="button"

@@ -38,7 +38,7 @@ export default function BottomNav() {
 
   const navLinks = [
     { to: '/', label: 'Home', icon: Home, exact: true },
-    { to: '/products', label: 'Explore', icon: Compass },
+    { to: '/products', label: 'Menu', icon: Compass },
     { to: '/account', label: 'Account', icon: User, badge: unreadCount, isCenter: true },
     { to: '/orders', label: 'Orders', icon: Package },
     { to: '/cart', label: 'Cart', icon: ShoppingBag, badge: cartCount },

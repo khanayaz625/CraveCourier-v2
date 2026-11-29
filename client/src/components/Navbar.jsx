@@ -139,7 +139,7 @@ export default function Navbar() {
                     : 'text-neutral-600 dark:text-slate-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-slate-800'
                 }`}
               >
-                Explore Menu
+                Menu
               </Link>
               <Link
                 to="/products?category=pizzas"

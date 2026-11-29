@@ -92,7 +92,7 @@ export default function SearchBar({ placeholder = 'Search burgers, pizzas, fresh
           <Search className="h-4 w-4 text-neutral-400" />
         </div>
         <input
-          type="search"
+          type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => query.length >= 2 && setIsOpen(true)}

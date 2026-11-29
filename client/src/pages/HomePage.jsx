@@ -76,7 +76,7 @@ export default function HomePage() {
             Freshly baked hand-tossed crusts, trending kulhad pizzas, crispy burgers & loaded fries delivered hot to your door.
           </p>
 
-          <div className="pt-1 sm:pt-2 max-w-md">
+          <div className="pt-1 sm:pt-2 max-w-md relative z-30">
             <SearchBar placeholder="Search pizzas, burgers, sandwiches, fries..." />
           </div>
 
