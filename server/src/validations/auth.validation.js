@@ -47,18 +47,20 @@ export const registerSchema = z.object({
     .default('customer'),
 });
 
-export const loginSchema = z.object({
-  email: z
-    .string({ required_error: 'Email is required' })
-    .trim()
-    .toLowerCase()
-    .email('Please enter a valid email address'),
-  password: z
-    .string({ required_error: 'Password is required' })
-    .min(1, 'Password cannot be empty')
-    .max(128, 'Password cannot exceed 128 characters'),
-  role: z.enum(['customer', 'delivery']).optional(),
-});
+export const loginSchema = z
+  .object({
+    identifier: identifierSchema.optional(),
+    email: emailSchema.optional(),
+    phone: phoneSchema.optional(),
+    password: z
+      .string({ required_error: 'Password is required' })
+      .min(1, 'Password cannot be empty')
+      .max(128, 'Password cannot exceed 128 characters'),
+    role: z.enum(['customer', 'delivery']).optional(),
+  })
+  .refine((data) => Boolean(data.identifier || data.email || data.phone), {
+    message: 'Please enter your email address or 10-digit mobile number',
+  });
 
 export const adminLoginSchema = z.object({
   email: z

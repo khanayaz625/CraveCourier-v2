@@ -159,4 +159,41 @@ describe('Concurrency, Token Isolation & Delivery Pricing (50-100 Users)', () =>
     expect(calculateDeliveryFeeByDistance(8.0, false)).toBe(30);
     expect(calculateDeliveryFeeByDistance(9.2, false)).toBe(40);
   });
+
+  test('Unique mobile number enforcement & login via both Email and Mobile Number', async () => {
+    const uniquePhone = `98${String(Date.now()).slice(-8)}`;
+    const userA = await User.create({
+      name: 'Phone Login User',
+      email: `${testRunTag}_phonelogin@example.com`,
+      phone: `+91${uniquePhone}`,
+      password: 'Password123!',
+      role: 'customer',
+      isEmailVerified: true,
+    });
+
+    // Duplicate registration with same mobile number must fail with 409
+    const dupRes = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Duplicate Phone User',
+        email: `${testRunTag}_dupphone@example.com`,
+        phone: uniquePhone,
+        password: 'Password123!',
+      });
+    expect(dupRes.status).toBe(409);
+
+    // Login via Email
+    const emailLoginRes = await request(app)
+      .post('/api/auth/login')
+      .send({ identifier: userA.email, password: 'Password123!' });
+    expect(emailLoginRes.status).toBe(200);
+    expect(emailLoginRes.body.data.user._id).toBe(userA._id.toString());
+
+    // Login via 10-digit Mobile Number
+    const phoneLoginRes = await request(app)
+      .post('/api/auth/login')
+      .send({ identifier: uniquePhone, password: 'Password123!' });
+    expect(phoneLoginRes.status).toBe(200);
+    expect(phoneLoginRes.body.data.user._id).toBe(userA._id.toString());
+  });
 });

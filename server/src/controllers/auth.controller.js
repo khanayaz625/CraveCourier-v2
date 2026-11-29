@@ -127,8 +127,27 @@ export const register = asyncHandler(async (req, res) => {
   const { name, email, password, phone, role } = req.body;
   const formattedPhone = phone ? formatPhoneNumber(phone) : undefined;
 
-  // 1. Check if user already exists
+  // 1. Check if user already exists by email or phone
   const existingUser = await User.findOne({ email });
+  if (formattedPhone) {
+    const phoneOwner = await User.findOne({
+      phone: { $in: getPhoneLookupVariants(formattedPhone) },
+    });
+    if (phoneOwner && (!existingUser || phoneOwner._id.toString() !== existingUser._id.toString())) {
+      if (phoneOwner.isEmailVerified) {
+        throw new ApiError(
+          409,
+          'An account with this mobile number already exists. Please sign in or use a different mobile number.'
+        );
+      }
+      // Clear stale phone from unverified abandoned account so the verified/new user can claim it
+      phoneOwner.phone = undefined;
+      phoneOwner.phoneOtp = undefined;
+      phoneOwner.phoneOtpExpires = undefined;
+      await phoneOwner.save({ validateBeforeSave: false });
+    }
+  }
+
   if (existingUser) {
     if (existingUser.isEmailVerified) {
       throw new ApiError(409, 'An account with this email address already exists. Please log in.');
@@ -287,12 +306,12 @@ export const register = asyncHandler(async (req, res) => {
  * @route  POST /api/auth/login
  */
 export const login = asyncHandler(async (req, res) => {
-  const { email, password, role } = req.body;
+  const { email, phone, identifier, password, role } = req.body;
 
-  // 1. Find user with password
-  const user = await User.findOne({ email }).select('+password');
+  // 1. Find user by email or mobile number with password
+  const user = await findUserByIdentifier({ email, phone, identifier }, '+password');
   if (!user) {
-    throw new ApiError(401, 'Invalid email or password');
+    throw new ApiError(401, 'Invalid email/mobile number or password');
   }
 
   // 2. Verify account status
@@ -303,7 +322,7 @@ export const login = asyncHandler(async (req, res) => {
   // 3. Validate password
   const isMatch = await user.isPasswordCorrect(password);
   if (!isMatch) {
-    throw new ApiError(401, 'Invalid email or password');
+    throw new ApiError(401, 'Invalid email/mobile number or password');
   }
 
   // 3.5. Ensure email is verified before allowing sign in

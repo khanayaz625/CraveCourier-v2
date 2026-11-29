@@ -130,12 +130,16 @@ export const useAuthStore = create((set, get) => ({
   },
 
   /**
-   * Login as Customer or Delivery Partner
+   * Login as Customer or Delivery Partner (via Email ID or Mobile Number)
    */
-  login: async (email, password, role) => {
+  login: async (identifier, password, role) => {
     set({ isLoading: true, error: null });
     try {
-      const res = await api.post('/auth/login', { email, password, role });
+      const clean = String(identifier || '').trim();
+      const payload = clean.includes('@')
+        ? { email: clean.toLowerCase(), identifier: clean.toLowerCase(), password, role }
+        : { phone: clean, identifier: clean, password, role };
+      const res = await api.post('/auth/login', payload);
 
       const { user, accessToken } = res.data;
 
@@ -164,7 +168,7 @@ export const useAuthStore = create((set, get) => ({
           err.message?.toLowerCase().includes('verify'))
       ) {
         err.isEmailVerified = false;
-        err.unverifiedEmail = email;
+        err.unverifiedEmail = err.email || err.response?.data?.email || identifier;
       }
       throw err;
     }
