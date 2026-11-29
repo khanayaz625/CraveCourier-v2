@@ -107,6 +107,32 @@ export default function CartPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 space-y-6 pb-24 md:pb-12">
+      {/* 3-Step Checkout Progress Bar */}
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-neutral-200/80 dark:border-slate-800 px-4 py-3 shadow-soft">
+        <div className="flex items-center justify-between max-w-md mx-auto text-[11px]">
+          <div className="flex items-center gap-1.5 font-black text-brand-600 dark:text-brand-400">
+            <span className="h-6 w-6 rounded-full bg-gradient-to-r from-[#FF541E] to-[#FF7A00] text-white flex items-center justify-center text-[10px] font-black shadow-xs">
+              1
+            </span>
+            <span>Cart</span>
+          </div>
+          <div className="flex-1 h-0.5 bg-neutral-200 dark:bg-slate-800 mx-2" />
+          <div className="flex items-center gap-1.5 font-semibold text-neutral-400 dark:text-slate-500">
+            <span className="h-6 w-6 rounded-full bg-neutral-100 dark:bg-slate-800 text-neutral-500 flex items-center justify-center text-[10px] font-bold">
+              2
+            </span>
+            <span>Address</span>
+          </div>
+          <div className="flex-1 h-0.5 bg-neutral-200 dark:bg-slate-800 mx-2" />
+          <div className="flex items-center gap-1.5 font-semibold text-neutral-400 dark:text-slate-500">
+            <span className="h-6 w-6 rounded-full bg-neutral-100 dark:bg-slate-800 text-neutral-500 flex items-center justify-center text-[10px] font-bold">
+              3
+            </span>
+            <span>Payment &amp; Offers</span>
+          </div>
+        </div>
+      </div>
+
       <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-slate-800">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-neutral-900 dark:text-slate-100 font-heading">
@@ -379,7 +405,7 @@ export default function CartPage() {
                 onClick={handleProceedToCheckout}
                 className="touch-target w-full sm:w-auto flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-bold text-sm shadow-glow transition-all hover:scale-[1.02] active:scale-[0.98]"
               >
-                <span>Proceed to Checkout</span>
+                <span>Continue to Address</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>

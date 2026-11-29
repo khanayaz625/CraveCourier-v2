@@ -18,13 +18,8 @@ const getBaseUrl = () => {
 
   let url = (import.meta.env.VITE_API_BASE_URL || '').trim();
 
-  // If pointing to obsolete hosts, migrate
-  if (url.includes('cravecourier-api.onrender.com')) {
-    return LIVE_API_URL;
-  }
-
-  // In production builds, prevent accidental localhost fallback
-  if (import.meta.env.PROD && (url.includes('localhost') || url.includes('127.0.0.1'))) {
+  // In production builds, always target the canonical live backend unless explicitly pointing to cravecourier-v2
+  if (import.meta.env.PROD && (!url || !url.includes('cravecourier-v2.onrender.com'))) {
     return LIVE_API_URL;
   }
 
