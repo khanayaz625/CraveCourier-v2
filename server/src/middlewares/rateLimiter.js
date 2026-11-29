@@ -9,7 +9,7 @@ const isProduction = ENV.NODE_ENV === 'production';
  */
 export const globalRateLimiter = rateLimit({
   windowMs: ENV.RATE_LIMIT_WINDOW_MS,
-  max: isProduction ? ENV.RATE_LIMIT_MAX : 5000,
+  max: isProduction ? Math.max(ENV.RATE_LIMIT_MAX, 2000) : 5000,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: {
@@ -26,7 +26,7 @@ export const globalRateLimiter = rateLimit({
  */
 export const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: isProduction ? 60 : 1000,
+  max: isProduction ? 250 : 5000,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: {
@@ -43,7 +43,7 @@ export const authRateLimiter = rateLimit({
  */
 export const otpRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: isProduction ? 15 : 1000,
+  max: isProduction ? 40 : 5000,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: {
@@ -60,7 +60,7 @@ export const otpRateLimiter = rateLimit({
  */
 export const orderRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: isProduction ? 60 : 1000,
+  max: isProduction ? 250 : 5000,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: {

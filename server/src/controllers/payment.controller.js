@@ -52,10 +52,10 @@ const computeDeliveryFee = (address, isFirstOrder = false) => {
   return 20; // Default delivery charge
 };
 
-// Helper: Generate a human-friendly unique order number (e.g. CRV-849201-412)
+// Helper: Generate a collision-resistant human-friendly unique order number (e.g. CRV-849201-A3F9C1)
 const generateOrderNumber = () => {
   const timestamp = Date.now().toString().slice(-6);
-  const randomSuffix = Math.floor(100 + Math.random() * 900);
+  const randomSuffix = crypto.randomBytes(3).toString('hex').toUpperCase();
   return `CRV-${timestamp}-${randomSuffix}`;
 };
 

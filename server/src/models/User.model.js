@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
 import { ENV } from '../config/env.js';
 
 const addressSchema = new mongoose.Schema(
@@ -184,6 +185,7 @@ userSchema.methods.generateAccessToken = function () {
       email: this.email,
       role: this.role,
       name: this.name,
+      jti: crypto.randomUUID(),
     },
     ENV.JWT_ACCESS_SECRET,
     {
@@ -197,6 +199,7 @@ userSchema.methods.generateRefreshToken = function () {
   return jwt.sign(
     {
       _id: this._id,
+      jti: crypto.randomUUID(),
     },
     ENV.JWT_REFRESH_SECRET,
     {
