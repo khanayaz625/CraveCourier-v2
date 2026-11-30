@@ -470,12 +470,12 @@ export default function DeliveryDashboard() {
               <div>
                 <h4 className="font-black text-sm">Delivery Completed &amp; Verified!</h4>
                 <p className="text-xs text-emerald-50">
-                  Customer PIN verified. <strong>+₹40 payout</strong> added to today's earnings.
+                  Customer PIN verified. Order has been marked as delivered.
                 </p>
               </div>
             </div>
-            <span className="font-mono font-black text-base bg-white/20 backdrop-blur-xs px-3 py-1.5 rounded-xl">
-              +₹40
+            <span className="font-bold text-xs bg-white/20 backdrop-blur-xs px-3 py-1.5 rounded-xl">
+              Delivered ✓
             </span>
           </div>
         )}
@@ -484,7 +484,7 @@ export default function DeliveryDashboard() {
         <div className="grid grid-cols-3 gap-1.5 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-neutral-200/80 dark:border-slate-800 shadow-soft">
           {[
             { id: 'dispatch', label: 'Dispatch', icon: Bike },
-            { id: 'earnings', label: 'Earnings', icon: DollarSign },
+            { id: 'earnings', label: 'Past Orders', icon: PackageCheck },
             { id: 'kyc', label: 'Vehicle & KYC', icon: ShieldCheck },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -524,11 +524,13 @@ export default function DeliveryDashboard() {
                     </h3>
                   </div>
 
-                  <div className="text-right bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-2 rounded-2xl border border-emerald-200/70 dark:border-emerald-900">
-                    <span className="text-[10px] text-emerald-700 dark:text-emerald-400 block uppercase font-bold">
-                      Trip Payout
+                  <div className="text-right bg-neutral-50 dark:bg-slate-800 px-3.5 py-2 rounded-2xl border border-neutral-200/70 dark:border-slate-700">
+                    <span className="text-[10px] text-neutral-500 dark:text-slate-400 block uppercase font-bold">
+                      Payment Mode
                     </span>
-                    <span className="text-base font-black text-emerald-600 dark:text-emerald-400">+₹40</span>
+                    <span className="text-xs font-black text-neutral-900 dark:text-slate-100 uppercase">
+                      {activeOrder.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Paid Online'}
+                    </span>
                   </div>
                 </div>
 
@@ -797,8 +799,8 @@ export default function DeliveryDashboard() {
                             <span className="font-mono font-black text-neutral-900 dark:text-slate-100">
                               #{ord.orderNumber}
                             </span>
-                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold text-[10px]">
-                              +₹40 Payout
+                            <span className="px-2.5 py-0.5 rounded-full bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 font-bold text-[10px]">
+                              Ready for Pickup
                             </span>
                           </div>
                           <p className="text-neutral-500 dark:text-slate-400">
@@ -823,44 +825,32 @@ export default function DeliveryDashboard() {
         )}
 
         {/* ======================================================== */}
-        {/* TAB 2: EARNINGS & TRIP HISTORY                          */}
+        {/* TAB 2: DELIVERED & PAST ORDERS                           */}
         {/* ======================================================== */}
         {activeTab === 'earnings' && (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-neutral-200/80 dark:border-slate-800 shadow-soft">
                 <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">
-                  Today's Payout
+                  Completed
                 </span>
                 <span className="text-2xl font-black text-neutral-900 dark:text-slate-100">
-                  ₹{profile?.earnings?.today % 1 === 0 ? profile?.earnings?.today : profile?.earnings?.today?.toFixed(2) || '0'}
+                  {profile?.earnings?.deliveriesCompleted || earningsData?.recentTrips?.length || 0}
                 </span>
                 <span className="block text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-1">
-                  +{profile?.earnings?.deliveriesCompleted || 0} completed
+                  Delivered orders
                 </span>
               </div>
 
               <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-neutral-200/80 dark:border-slate-800 shadow-soft">
                 <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">
-                  Weekly Earnings
+                  Duty Status
                 </span>
-                <span className="text-2xl font-black text-neutral-900 dark:text-slate-100">
-                  ₹{profile?.earnings?.thisWeek % 1 === 0 ? profile?.earnings?.thisWeek : profile?.earnings?.thisWeek?.toFixed(2) || '0'}
+                <span className={`text-lg sm:text-xl font-black ${isOnline ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-500'}`}>
+                  {isOnline ? 'Online' : 'Offline'}
                 </span>
                 <span className="block text-[11px] text-neutral-500 dark:text-slate-400 font-semibold mt-1">
-                  Mon &ndash; Sun
-                </span>
-              </div>
-
-              <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-neutral-200/80 dark:border-slate-800 shadow-soft">
-                <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">
-                  Total Lifetime
-                </span>
-                <span className="text-2xl font-black text-neutral-900 dark:text-slate-100">
-                  ₹{profile?.earnings?.total % 1 === 0 ? profile?.earnings?.total : profile?.earnings?.total?.toFixed(2) || '0'}
-                </span>
-                <span className="block text-[11px] text-brand-600 dark:text-brand-400 font-bold mt-1">
-                  Verified partner
+                  20 km zone
                 </span>
               </div>
 
@@ -870,26 +860,29 @@ export default function DeliveryDashboard() {
                 </span>
                 <span className="text-2xl font-black text-neutral-900 dark:text-slate-100">4.9 ★</span>
                 <span className="block text-[11px] text-amber-600 dark:text-amber-400 font-bold mt-1">
-                  Top tier courier
+                  Verified rider
                 </span>
               </div>
             </div>
 
-            {/* Weekly Daily Bar Chart */}
+            {/* Weekly Deliveries Count Chart */}
             <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-neutral-200/80 dark:border-slate-800 shadow-soft space-y-4">
               <h3 className="text-xs font-black uppercase tracking-wider text-neutral-800 dark:text-slate-200 flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-brand-500" />
-                <span>Weekly Daily Breakdown</span>
+                <span>Weekly Completed Deliveries</span>
               </h3>
 
               <div className="grid grid-cols-7 gap-2 items-end h-40 pt-4">
                 {earningsData?.weeklyBreakdown?.map((day, idx) => {
-                  const maxVal = 80;
-                  const heightPercent = Math.min(100, Math.round((day.earnings / maxVal) * 100));
+                  const deliveryCount =
+                    typeof day.deliveries === 'number'
+                      ? day.deliveries
+                      : Math.round((day.earnings || 0) / 40);
+                  const heightPercent = Math.min(100, Math.round((deliveryCount / 5) * 100));
                   return (
                     <div key={idx} className="flex flex-col items-center h-full justify-end space-y-2">
                       <span className="text-[10px] font-mono font-bold text-neutral-600 dark:text-slate-300">
-                        ₹{day.earnings.toFixed(0)}
+                        {deliveryCount}
                       </span>
                       <div className="w-full max-w-[32px] bg-neutral-100 dark:bg-slate-800 rounded-xl overflow-hidden h-28 flex items-end">
                         <div
@@ -904,24 +897,26 @@ export default function DeliveryDashboard() {
               </div>
             </div>
 
-            {/* Recent Trips History */}
+            {/* Delivered & Past Orders History */}
             <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-neutral-200/80 dark:border-slate-800 shadow-soft space-y-4 text-xs">
               <h3 className="text-xs font-black uppercase tracking-wider text-neutral-800 dark:text-slate-200">
-                Completed Delivery Trips
+                Delivered &amp; Past Orders
               </h3>
 
               <div className="divide-y divide-neutral-100 dark:divide-slate-800">
                 {earningsData?.recentTrips?.length === 0 ? (
-                  <p className="text-neutral-400 py-4 text-center">No completed trips logged yet</p>
+                  <p className="text-neutral-400 py-4 text-center">No delivered orders logged yet</p>
                 ) : (
                   earningsData?.recentTrips?.map((trip, idx) => (
-                    <div key={idx} className="py-3 flex items-center justify-between">
-                      <div>
+                    <div key={idx} className="py-3 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
                         <span className="font-mono font-bold text-neutral-900 dark:text-slate-100 block">
                           #{trip.orderNumber}
                         </span>
-                        <span className="text-[11px] text-neutral-400">
-                          {new Date(trip.deliveredAt).toLocaleTimeString([], {
+                        <span className="text-[11px] text-neutral-500 dark:text-slate-400 block truncate">
+                          {new Date(trip.deliveredAt).toLocaleString([], {
+                            month: 'short',
+                            day: 'numeric',
                             hour: '2-digit',
                             minute: '2-digit',
                           })}{' '}
@@ -929,14 +924,9 @@ export default function DeliveryDashboard() {
                         </span>
                       </div>
 
-                      <div className="text-right">
-                        <span className="font-black text-emerald-600 dark:text-emerald-400 block">
-                          +₹{trip.payout % 1 === 0 ? trip.payout : trip.payout.toFixed(2)}
-                        </span>
-                        <span className="text-[10px] text-neutral-400 font-semibold">
-                          +₹{trip.tip % 1 === 0 ? trip.tip : trip.tip.toFixed(2)} tip
-                        </span>
-                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 font-bold text-[10px] flex-shrink-0">
+                        Delivered ✓
+                      </span>
                     </div>
                   ))
                 )}
@@ -1092,12 +1082,12 @@ export default function DeliveryDashboard() {
               </div>
             </div>
 
-            <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl border border-emerald-200 dark:border-emerald-900 flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                Estimated Earnings
+            <div className="p-3.5 bg-brand-50 dark:bg-brand-950/40 rounded-2xl border border-brand-200 dark:border-brand-900 flex items-center justify-between">
+              <span className="text-xs font-bold text-brand-800 dark:text-brand-300">
+                Express Delivery Dispatch
               </span>
-              <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
-                +₹{incomingRequest.estimatedPayout ? (incomingRequest.estimatedPayout % 1 === 0 ? incomingRequest.estimatedPayout : incomingRequest.estimatedPayout.toFixed(2)) : '40'}
+              <span className="text-xs font-black text-brand-600 dark:text-brand-400 uppercase">
+                Ready for Pickup
               </span>
             </div>
 
