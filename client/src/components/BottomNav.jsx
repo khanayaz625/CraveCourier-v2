@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Home, Compass, ShoppingBag, Package, User } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import { useAuthStore } from '../store/useAuthStore';
@@ -16,12 +17,10 @@ export default function BottomNav() {
         .reduce((sum, item) => sum + (Number(item.quantity) || 1), 0)
     : 0;
 
-  // Bottom navigation only visible to authenticated users
   if (!isAuthenticated) {
     return null;
   }
 
-  // Separate app experience: Hide mobile bottom nav on Admin, Courier, Checkout, and Auth screens to prevent overlaps
   const hideBottomNavPaths = [
     '/admin',
     '/partner',
@@ -47,84 +46,86 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Mobile Navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-neutral-200/80 dark:border-slate-800 safe-bottom shadow-lg transition-colors duration-200"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 px-2.5 pb-2 safe-bottom pointer-events-none"
     >
-      <div className="grid grid-cols-5 h-12 sm:h-13 items-center px-1 max-w-md mx-auto">
-        {navLinks.map((item) => {
-          const Icon = item.icon;
-          const isActive = item.exact
-            ? location.pathname === item.to
-            : location.pathname.startsWith(item.to);
+      <div className="pointer-events-auto max-w-md mx-auto bg-white/92 dark:bg-slate-900/92 backdrop-blur-xl border border-neutral-200/90 dark:border-slate-800/90 rounded-3xl shadow-2xl shadow-black/15 dark:shadow-black/50 px-1.5 py-1.5">
+        <div className="grid grid-cols-5 items-center">
+          {navLinks.map((item) => {
+            const Icon = item.icon;
+            const isActive = item.exact
+              ? location.pathname === item.to
+              : location.pathname.startsWith(item.to);
 
-          if (item.isCenter) {
             return (
               <Link
                 key={item.label}
                 to={item.to}
-                className="flex flex-col items-center justify-center relative -top-2 py-0.5 transition-transform active:scale-95 group touch-manipulation select-none"
+                className="relative flex flex-col items-center justify-center py-1 touch-manipulation select-none"
               >
-                <div
-                  className={`h-10 w-10 sm:h-11 sm:w-11 rounded-full flex items-center justify-center shadow-md transition-all ${
-                    isActive
-                      ? 'bg-brand-500 text-white shadow-brand-500/40 ring-3 ring-brand-100 dark:ring-brand-950/60'
-                      : 'bg-white dark:bg-slate-800 text-neutral-600 dark:text-slate-300 border-2 border-neutral-200 dark:border-slate-700 hover:border-brand-400'
-                  }`}
-                >
-                  <Icon className="h-5 w-5" />
+                {isActive && (
+                  <motion.span
+                    layoutId="instaBottomNavPill"
+                    transition={{ type: 'spring', stiffness: 460, damping: 24, mass: 0.75 }}
+                    className="absolute inset-x-1.5 inset-y-0.5 rounded-2xl bg-gradient-to-b from-brand-500/12 to-amber-500/10 dark:from-brand-500/20 dark:to-amber-500/15 border border-brand-500/20"
+                  />
+                )}
 
-                  {item.badge > 0 && (
-                    <span className="absolute top-0 right-0 h-3.5 min-w-[14px] px-0.5 rounded-full bg-rose-500 text-white text-[8px] font-black flex items-center justify-center shadow-xs">
-                      {item.badge > 99 ? '99+' : item.badge}
-                    </span>
-                  )}
-                </div>
-                <span
-                  className={`text-[9px] mt-0.5 tracking-tight font-bold transition-colors ${
+                <motion.div
+                  whileTap={{ scale: 0.78 }}
+                  animate={
                     isActive
+                      ? { scale: [1, 1.26, 0.94, 1.06, 1], y: -2 }
+                      : { scale: 1, y: 0 }
+                  }
+                  transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+                  className={`relative z-10 flex items-center justify-center ${
+                    item.isCenter
+                      ? `h-8 w-8 rounded-full transition-colors ${
+                          isActive
+                            ? 'bg-gradient-to-tr from-[#FF541E] to-[#FF7A00] text-white shadow-md shadow-orange-500/30'
+                            : 'bg-neutral-100 dark:bg-slate-800 text-neutral-600 dark:text-slate-300'
+                        }`
+                      : isActive
                       ? 'text-brand-600 dark:text-brand-400'
                       : 'text-neutral-500 dark:text-slate-400'
                   }`}
                 >
+                  <Icon className={item.isCenter ? 'h-4 w-4' : 'h-5 w-5'} strokeWidth={isActive ? 2.5 : 2} />
+
+                  {item.badge > 0 && (
+                    <motion.span
+                      key={item.badge}
+                      initial={{ scale: 0.5 }}
+                      animate={{ scale: 1 }}
+                      transition={{ type: 'spring', stiffness: 550, damping: 15 }}
+                      className="absolute -top-1.5 -right-2 h-4 min-w-[16px] px-1 rounded-full bg-gradient-to-r from-rose-500 to-brand-500 text-white text-[9px] font-black flex items-center justify-center shadow-xs ring-2 ring-white dark:ring-slate-900"
+                    >
+                      {item.badge > 99 ? '99+' : item.badge}
+                    </motion.span>
+                  )}
+                </motion.div>
+
+                <span
+                  className={`relative z-10 text-[9px] mt-0.5 tracking-tight transition-colors ${
+                    isActive
+                      ? 'font-black text-brand-600 dark:text-brand-400'
+                      : 'font-semibold text-neutral-500 dark:text-slate-400'
+                  }`}
+                >
                   {item.label}
                 </span>
+
+                {isActive && (
+                  <motion.span
+                    layoutId="instaBottomNavDot"
+                    transition={{ type: 'spring', stiffness: 480, damping: 26 }}
+                    className="relative z-10 mt-0.5 h-1 w-4 rounded-full bg-gradient-to-r from-[#FF541E] to-[#FF7A00]"
+                  />
+                )}
               </Link>
             );
-          }
-
-          return (
-            <Link
-              key={item.label}
-              to={item.to}
-              className={`flex flex-col items-center justify-center relative py-1 transition-all group ${
-                isActive
-                  ? 'text-brand-600 dark:text-brand-400 font-black'
-                  : 'text-neutral-500 dark:text-slate-400 hover:text-neutral-800 dark:hover:text-slate-200 font-medium'
-              }`}
-            >
-              <div
-                className={`relative px-2.5 py-0.5 rounded-xl transition-all ${
-                  isActive
-                    ? 'bg-brand-50 dark:bg-brand-950/60 ring-1 ring-brand-200/80 dark:ring-brand-800/60'
-                    : ''
-                }`}
-              >
-                <Icon
-                  className={`h-4.5 w-4.5 transition-transform group-hover:scale-110 ${
-                    isActive ? 'scale-105 stroke-[2.5]' : ''
-                  }`}
-                />
-                {item.badge > 0 && (
-                  <span className="absolute -top-1 -right-1 h-3.5 min-w-[14px] px-0.5 rounded-full bg-brand-500 text-white text-[8px] font-black flex items-center justify-center shadow-xs">
-                    {item.badge > 99 ? '99+' : item.badge}
-                  </span>
-                )}
-              </div>
-              <span className="text-[9px] mt-0.5 tracking-tight">
-                {item.label}
-              </span>
-            </Link>
-          );
-        })}
+          })}
+        </div>
       </div>
     </nav>
   );

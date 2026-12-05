@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import api from '../services/api';
 import SearchBar from '../components/SearchBar';
 import ProductCard from '../components/ProductCard';
 import { ProductCardSkeleton, CategoryChipSkeleton } from '../components/SkeletonLoader';
-import EmptyState from '../components/EmptyState';
 import { useAuthStore } from '../store/useAuthStore';
 import {
   Zap,
@@ -16,24 +16,30 @@ import {
   Sparkles,
   ShieldCheck,
   Truck,
+  Tag,
+  Leaf,
+  Clock,
 } from 'lucide-react';
 
 export default function HomePage() {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
   const [categories, setCategories] = useState([]);
   const [banners, setBanners] = useState([]);
   const [sections, setSections] = useState({ deals: [], popular: [], groceries: [] });
   const [loading, setLoading] = useState(true);
   const [hasPriorOrders, setHasPriorOrders] = useState(false);
 
+  const firstName = user?.name ? user.name.split(' ')[0] : 'Foodie';
+
   useEffect(() => {
     if (isAuthenticated) {
-      api.get('/orders/my-orders?limit=1')
+      api
+        .get('/orders/my-orders?limit=1')
         .then((res) => {
           const count = res.data?.pagination?.total ?? (res.data?.orders?.length || 0);
           if (count > 0) setHasPriorOrders(true);
         })
-        .catch(() => { });
+        .catch(() => {});
     }
   }, [isAuthenticated]);
 
@@ -58,49 +64,142 @@ export default function HomePage() {
     fetchHomeData();
   }, []);
 
+  const quickMoodShortcuts = [
+    {
+      title: 'Bestsellers',
+      sub: 'Most loved picks',
+      to: '/products?isBestseller=true',
+      icon: Flame,
+      bg: 'from-orange-500/15 to-rose-500/10 border-orange-200/80 dark:border-orange-900/50',
+      iconBg: 'bg-gradient-to-tr from-[#FF541E] to-[#FF7A00] text-white',
+    },
+    {
+      title: 'Under ₹149',
+      sub: 'Pocket-friendly',
+      to: '/products?maxPrice=149',
+      icon: Zap,
+      bg: 'from-amber-500/15 to-yellow-500/10 border-amber-200/80 dark:border-amber-900/50',
+      iconBg: 'bg-amber-500 text-white',
+    },
+    {
+      title: 'Pure Veg',
+      sub: '100% vegetarian',
+      to: '/products?isVeg=true',
+      icon: Leaf,
+      bg: 'from-emerald-500/15 to-teal-500/10 border-emerald-200/80 dark:border-emerald-900/50',
+      iconBg: 'bg-emerald-500 text-white',
+    },
+    {
+      title: 'Hot Deals',
+      sub: 'Instant savings',
+      to: '/products?hasDiscount=true',
+      icon: Tag,
+      bg: 'from-rose-500/15 to-pink-500/10 border-rose-200/80 dark:border-rose-900/50',
+      iconBg: 'bg-rose-500 text-white',
+    },
+  ];
+
   return (
-    <div className="max-w-6xl mx-auto px-3.5 sm:px-4 py-4 space-y-8 sm:space-y-12 pb-24 md:pb-12 overflow-x-hidden">
-      {/* 1. Gradient Hero Section */}
-      <section className="relative rounded-3xl sm:rounded-4xl bg-gradient-to-br from-brand-500 via-brand-600 to-amber-500 p-5 sm:p-12 text-white shadow-glow overflow-hidden">
-        <div className="relative z-10 max-w-xl space-y-3 sm:space-y-4">
+    <div className="max-w-6xl mx-auto px-3.5 sm:px-4 py-3 sm:py-5 space-y-6 sm:space-y-10 pb-28 md:pb-12 overflow-x-hidden">
+      {/* 0. Top Greeting & Live Delivery Offer Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-neutral-200/80 dark:border-slate-800 rounded-2xl px-3.5 py-2.5 shadow-2xs">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="h-7 w-7 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center text-sm flex-shrink-0">
+            👋
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-black text-neutral-900 dark:text-slate-100 truncate">
+              Hey {firstName}, hungry?
+            </p>
+            <p className="text-[10px] text-neutral-500 dark:text-slate-400 truncate">
+              Fresh from Pizza 65 &amp; Crave Hub
+            </p>
+          </div>
+        </div>
+
+        <Link
+          to="/policies"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800 text-[10px] font-black text-emerald-700 dark:text-emerald-300"
+        >
+          <Sparkles className="h-3 w-3" />
+          <span>{hasPriorOrders ? '20-Min Express' : '1st Order: FREE Delivery'}</span>
+        </Link>
+      </div>
+
+      {/* 1. Modern Gradient Hero Section */}
+      <section className="relative rounded-3xl sm:rounded-4xl bg-gradient-to-br from-[#FF541E] via-[#FF6B35] to-amber-500 p-5 sm:p-10 text-white shadow-glow">
+        <div className="absolute inset-0 overflow-hidden rounded-3xl sm:rounded-4xl pointer-events-none">
+          <div className="absolute right-[-40px] bottom-[-40px] w-80 h-80 rounded-full bg-white/15 blur-3xl" />
+          <div className="absolute right-20 top-[-20px] w-64 h-64 rounded-full bg-amber-300/25 blur-2xl" />
+        </div>
+
+        <div className="relative z-20 max-w-xl space-y-3 sm:space-y-4">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-white/20 backdrop-blur-md shadow-xs">
             <Zap className="h-3.5 w-3.5 text-amber-200 animate-bounce" />
             <span>20-Minute Express Hyperlocal Delivery</span>
           </div>
 
           <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight font-heading">
-            Pizza 65 &bull; Pizzas, Burgers, Sandwiches & Fries.
+            Craving Hot Pizzas, Burgers &amp; Loaded Fries?
           </h1>
 
-          <p className="text-xs sm:text-sm text-brand-100 max-w-md font-medium leading-relaxed">
-            Freshly baked hand-tossed crusts, trending kulhad pizzas, crispy burgers & loaded fries delivered hot to your door.
+          <p className="text-xs sm:text-sm text-orange-50/90 max-w-md font-medium leading-relaxed">
+            Hand-tossed crusts, kulhad pizzas, crispy burgers &amp; cheesy fries delivered piping hot to your door.
           </p>
 
-          <div className="pt-1 sm:pt-2 max-w-md relative z-30">
+          <div className="pt-1 max-w-md relative z-30">
             <SearchBar placeholder="Search pizzas, burgers, sandwiches, fries..." />
           </div>
 
-          {/* Quick Platform Guarantees */}
-          <div className="pt-2 sm:pt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-[11px] sm:text-xs font-semibold text-brand-100">
-            <span className="flex items-center gap-1.5">
-              <Truck className="h-3.5 w-3.5 text-amber-200" /> Live GPS Tracking
-            </span>
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-200" /> 100% Quality Verified
-            </span>
+          {/* Quick Craving Tag Chips */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]">
+            <span className="text-orange-100 font-semibold mr-1">Trending:</span>
+            {['Margherita', 'Kulhad Pizza', 'Cheese Burger', 'Peri-Peri Fries'].map((tag) => (
+              <Link
+                key={tag}
+                to={`/products?search=${encodeURIComponent(tag)}`}
+                className="px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold backdrop-blur-xs transition-colors"
+              >
+                {tag}
+              </Link>
+            ))}
           </div>
         </div>
 
-        {/* Ambient glow backgrounds & Brand Hero Illustration */}
-        <div className="absolute right-[-40px] bottom-[-40px] w-80 h-80 rounded-full bg-white/15 blur-3xl pointer-events-none"></div>
-        <div className="absolute right-20 top-[-20px] w-64 h-64 rounded-full bg-amber-400/20 blur-2xl pointer-events-none"></div>
-        <div className="hidden lg:flex absolute right-10 bottom-4 items-center justify-center pointer-events-none drop-shadow-2xl">
+        <div className="hidden lg:flex absolute right-10 bottom-4 items-center justify-center pointer-events-none drop-shadow-2xl z-10">
           <img
             src="/crave-courier-rider.png"
             alt="Cravecourier Express Delivery"
-            className="h-40 w-auto object-contain"
+            className="h-44 w-auto object-contain"
           />
         </div>
+      </section>
+
+      {/* 1.5. New: 4-Tile Quick Craving Shortcuts */}
+      <section aria-label="Quick Cravings" className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
+        {quickMoodShortcuts.map((item) => {
+          const Icon = item.icon;
+          return (
+            <motion.div key={item.title} whileTap={{ scale: 0.95 }}>
+              <Link
+                to={item.to}
+                className={`flex items-center gap-3 p-3.5 rounded-2xl bg-gradient-to-br ${item.bg} border shadow-2xs hover:shadow-md transition-all`}
+              >
+                <span className={`h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm ${item.iconBg}`}>
+                  <Icon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <span className="block text-xs sm:text-sm font-black text-neutral-900 dark:text-slate-100 truncate">
+                    {item.title}
+                  </span>
+                  <span className="block text-[10px] text-neutral-500 dark:text-slate-400 truncate">
+                    {item.sub}
+                  </span>
+                </div>
+              </Link>
+            </motion.div>
+          );
+        })}
       </section>
 
       {/* 2. Interactive Storefront Banners (if any active) */}
@@ -155,20 +254,23 @@ export default function HomePage() {
         <div className="flex items-center space-x-2 sm:space-x-3 overflow-x-auto pb-2 scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-0.5">
           <Link
             to="/products"
-            className="flex-shrink-0 flex items-center space-x-2 bg-brand-500 text-white rounded-full px-4 sm:px-5 py-2 font-bold text-xs shadow-md shadow-brand-500/20 hover:bg-brand-600 transition-all hover:scale-105"
+            className="flex-shrink-0 flex items-center space-x-2 bg-gradient-to-r from-[#FF541E] to-[#FF7A00] text-white rounded-full px-4 sm:px-5 py-2 font-bold text-xs shadow-md shadow-brand-500/20 hover:opacity-95 transition-all hover:scale-105"
           >
-            <span>🔥 All Catalog</span>
+            <span>🔥 All Menu</span>
           </Link>
 
           {loading ? (
             Array.from({ length: 4 }).map((_, i) => <CategoryChipSkeleton key={i} />)
           ) : (
-            (categories.length > 0 ? categories : [
-              { slug: 'burgers', name: 'Burgers 🍔', image: '/images/products/veg-aloo-tikki-cheese-burger.jpg' },
-              { slug: 'pizzas', name: 'Pizzas 🍕', image: '/images/products/margherita-pizza.jpg' },
-              { slug: 'sandwiches', name: 'Sandwiches 🥪', image: '/images/products/cheese-corn-grilled-paneer-sandwich.jpg' },
-              { slug: 'fries-sides', name: 'Fries & Sides 🍟', image: '/images/products/peri-peri-fries.jpg' },
-            ]).map((cat) => (
+            (categories.length > 0
+              ? categories
+              : [
+                  { slug: 'burgers', name: 'Burgers 🍔', image: '/images/products/veg-aloo-tikki-cheese-burger.jpg' },
+                  { slug: 'pizzas', name: 'Pizzas 🍕', image: '/images/products/margherita-pizza.jpg' },
+                  { slug: 'sandwiches', name: 'Sandwiches 🥪', image: '/images/products/cheese-corn-grilled-paneer-sandwich.jpg' },
+                  { slug: 'fries-sides', name: 'Fries & Sides 🍟', image: '/images/products/peri-peri-fries.jpg' },
+                ]
+            ).map((cat) => (
               <Link
                 key={cat.slug || cat._id}
                 to={`/products?category=${cat.slug}`}
@@ -230,7 +332,7 @@ export default function HomePage() {
             </span>
             <div className="min-w-0">
               <h2 id="popular-heading" className="text-base sm:text-xl font-black text-neutral-900 dark:text-slate-100 font-heading truncate">
-                Popular & Top Rated
+                Popular &amp; Top Rated
               </h2>
               <p className="text-xs text-neutral-500 dark:text-slate-400 hidden xs:block">Customer favorites with 4.5+ star reviews</p>
             </div>
@@ -247,13 +349,11 @@ export default function HomePage() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 w-full">
           {loading
             ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
-            : sections.popular.map((product) => (
-              <ProductCard key={product._id} product={product} />
-            ))}
+            : sections.popular.map((product) => <ProductCard key={product._id} product={product} />)}
         </div>
       </section>
 
-      {/* 6. "Fresh Farm Groceries" Section (Only if groceries exist in catalog) */}
+      {/* 6. "Fresh Farm Groceries" Section (Only if groceries exist) */}
       {sections.groceries && sections.groceries.length > 0 && (
         <section aria-labelledby="groceries-heading" className="space-y-4">
           <div className="flex items-center justify-between gap-2">
@@ -265,7 +365,7 @@ export default function HomePage() {
                 <h2 id="groceries-heading" className="text-base sm:text-xl font-black text-neutral-900 dark:text-slate-100 font-heading truncate">
                   Fresh Farm Groceries
                 </h2>
-                <p className="text-xs text-neutral-500 dark:text-slate-400 hidden xs:block">Organic produce, farm dairy & pantry staples</p>
+                <p className="text-xs text-neutral-500 dark:text-slate-400 hidden xs:block">Organic produce, farm dairy &amp; pantry staples</p>
               </div>
             </div>
             <Link
@@ -280,12 +380,50 @@ export default function HomePage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 w-full">
             {loading
               ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
-              : sections.groceries.map((product) => (
-                <ProductCard key={product._id} product={product} />
-              ))}
+              : sections.groceries.map((product) => <ProductCard key={product._id} product={product} />)}
           </div>
         </section>
       )}
+
+      {/* 6.5. New: CraveCourier Promise Strip */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {[
+          {
+            icon: Clock,
+            title: '20-Min Express',
+            desc: 'Live GPS rider tracking from kitchen to door',
+            color: 'text-brand-500 bg-brand-50 dark:bg-brand-950/50',
+          },
+          {
+            icon: ShieldCheck,
+            title: '100% Fresh & Sealed',
+            desc: 'Prepared hot on order with tamper-proof packaging',
+            color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50',
+          },
+          {
+            icon: Truck,
+            title: 'Transparent Pricing',
+            desc: 'Free delivery on 1st order • Zero hidden taxes',
+            color: 'text-amber-600 bg-amber-50 dark:bg-amber-950/50',
+          },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.title}
+              className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-neutral-200/80 dark:border-slate-800 flex items-center gap-3 shadow-2xs"
+            >
+              <span className={`h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0 ${item.color}`}>
+                <Icon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-xs font-black text-neutral-900 dark:text-slate-100">{item.title}</h3>
+                <p className="text-[11px] text-neutral-500 dark:text-slate-400 leading-snug">{item.desc}</p>
+              </div>
+            </div>
+          );
+        })}
+      </section>
 
       {/* 7. Bottom Coupon CTA Card (First Order Only) */}
       {!hasPriorOrders && (
@@ -298,12 +436,12 @@ export default function HomePage() {
               Use code <code className="text-brand-400 font-mono">WELCOME50</code> at checkout
             </h3>
             <p className="text-xs sm:text-sm text-neutral-400 max-w-lg">
-              Enjoy 50% discount on your first order up to ₹50. Free delivery within 1 km, flat ₹20 beyond, zero hidden fees!
+              Enjoy 50% discount on your first order up to ₹50 — plus FREE delivery on your first order regardless of distance!
             </p>
           </div>
           <Link
             to="/products"
-            className="touch-target whitespace-nowrap px-8 py-3.5 bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-glow transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
+            className="touch-target whitespace-nowrap px-8 py-3.5 bg-gradient-to-r from-[#FF541E] to-[#FF7A00] hover:opacity-95 text-white text-xs sm:text-sm font-bold rounded-full shadow-glow transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
           >
             <ShoppingBag className="h-4 w-4" />
             <span>Start Ordering Now</span>

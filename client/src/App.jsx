@@ -1,5 +1,6 @@
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, lazy, Suspense, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useAuthStore } from './store/useAuthStore';
 import { useNotificationStore } from './store/useNotificationStore';
 import { useThemeStore } from './store/useThemeStore';
@@ -63,8 +64,46 @@ function RouteLoader() {
   );
 }
 
+const TAB_ORDER = ['/', '/products', '/account', '/orders', '/cart'];
+
+const getTabIndex = (pathname) => {
+  if (pathname === '/') return 0;
+  const idx = TAB_ORDER.findIndex((p, i) => i > 0 && pathname.startsWith(p));
+  return idx;
+};
+
+const pageSlideVariants = {
+  enter: (direction) => ({
+    x: direction >= 0 ? 36 : -36,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+  },
+  exit: (direction) => ({
+    x: direction >= 0 ? -24 : 24,
+    opacity: 0,
+  }),
+};
+
 function AppLayout() {
   const location = useLocation();
+  const prevTabIndexRef = useRef(getTabIndex(location.pathname));
+  const currentTabIndex = getTabIndex(location.pathname);
+  const direction =
+    currentTabIndex !== -1 && prevTabIndexRef.current !== -1
+      ? currentTabIndex >= prevTabIndexRef.current
+        ? 1
+        : -1
+      : 1;
+
+  useEffect(() => {
+    if (currentTabIndex !== -1) {
+      prevTabIndexRef.current = currentTabIndex;
+    }
+  }, [currentTabIndex]);
+
   const isAdminRoute = location.pathname.startsWith('/admin');
   const isPartnerRoute = location.pathname.startsWith('/partner');
   const isCheckoutRoute = location.pathname.startsWith('/checkout');
@@ -92,7 +131,18 @@ function AppLayout() {
       <main className={`flex-1 ${hideBottomPadding ? 'pb-4 flex flex-col' : 'pb-28 md:pb-8'}`}>
         <ErrorBoundary>
           <Suspense fallback={<RouteLoader />}>
-            <Routes>
+            <AnimatePresence mode="wait" custom={direction} initial={false}>
+              <motion.div
+                key={location.pathname}
+                custom={direction}
+                variants={pageSlideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ type: 'spring', stiffness: 360, damping: 32, mass: 0.8 }}
+                className="flex-1 flex flex-col"
+              >
+                <Routes location={location}>
               {/* Public Auth Routes */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
@@ -227,7 +277,9 @@ function AppLayout() {
 
               {/* Fallback */}
               <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+                </Routes>
+              </motion.div>
+            </AnimatePresence>
           </Suspense>
         </ErrorBoundary>
       </main>
