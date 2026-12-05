@@ -29,13 +29,13 @@
 
   /* Safe Area Padding for modern mobile screens (Notches, Status Bar, Bottom Pill) */
   .safe-top {
-    padding-top: max(env(safe-area-inset-top, 0px), 0px);
+    padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
   }
   .safe-bottom {
     padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
   }
   .pt-safe {
-    padding-top: max(env(safe-area-inset-top, 0px), 0px);
+    padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
   }
   .pb-safe {
     padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);

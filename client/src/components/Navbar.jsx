@@ -53,12 +53,12 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-neutral-200/80 dark:border-slate-800 px-3 sm:px-4 py-2 sm:py-2.5 safe-top shadow-soft transition-colors duration-200">
+    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-neutral-200/80 dark:border-slate-800 px-3.5 sm:px-4 pb-3 sm:py-3 safe-top shadow-soft transition-colors duration-200">
       <div className="max-w-6xl mx-auto">
         {/* ============================================================== */}
         {/* MOBILE HEADER LAYOUT (Dribbble-inspired Location + Bell + Avatar) */}
         {/* ============================================================== */}
-        <div className="flex items-center justify-between w-full sm:hidden gap-2">
+        <div className="flex items-center justify-between w-full min-h-[44px] sm:hidden gap-2">
           {/* Mobile Left: Location Pill */}
           <Link to="/account" className="flex items-center gap-2.5 min-w-0 flex-shrink group">
             <span className="h-9 w-9 rounded-full bg-brand-50 dark:bg-brand-950/60 border border-brand-200/70 dark:border-brand-800/70 flex items-center justify-center text-brand-500 flex-shrink-0 shadow-2xs">
