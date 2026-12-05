@@ -97,7 +97,7 @@ const productSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['food', 'grocery'],
+      enum: ['food', 'grocery', 'medicine'],
       required: [true, 'Product type must be either food or grocery'],
       index: true,
     },

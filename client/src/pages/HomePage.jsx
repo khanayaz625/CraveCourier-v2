@@ -19,13 +19,14 @@ import {
   Tag,
   Leaf,
   Clock,
+  Pill,
 } from 'lucide-react';
 
 export default function HomePage() {
   const { isAuthenticated, user } = useAuthStore();
   const [categories, setCategories] = useState([]);
   const [banners, setBanners] = useState([]);
-  const [sections, setSections] = useState({ deals: [], popular: [], groceries: [] });
+  const [sections, setSections] = useState({ deals: [], popular: [], groceries: [], medicines: [] });
   const [loading, setLoading] = useState(true);
   const [hasPriorOrders, setHasPriorOrders] = useState(false);
 
@@ -52,7 +53,7 @@ export default function HomePage() {
           api.get('/banners').catch(() => ({ data: [] })),
         ]);
         setCategories(catRes.data || []);
-        setSections(featRes.data || { deals: [], popular: [], groceries: [] });
+        setSections(featRes.data || { deals: [], popular: [], groceries: [], medicines: [] });
         setBanners(bannerRes.data || []);
       } catch (err) {
         console.error('Failed to load home catalog:', err);
@@ -353,37 +354,125 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. "Fresh Farm Groceries" Section (Only if groceries exist) */}
-      {sections.groceries && sections.groceries.length > 0 && (
-        <section aria-labelledby="groceries-heading" className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
-              <span className="p-2 sm:p-2.5 rounded-2xl bg-grocery-100 dark:bg-grocery-950/60 text-grocery-600 dark:text-grocery-400 shadow-soft flex-shrink-0">
-                <Carrot className="h-5 w-5 sm:h-6 sm:w-6" />
-              </span>
-              <div className="min-w-0">
-                <h2 id="groceries-heading" className="text-base sm:text-xl font-black text-neutral-900 dark:text-slate-100 font-heading truncate">
-                  Fresh Farm Groceries
-                </h2>
-                <p className="text-xs text-neutral-500 dark:text-slate-400 hidden xs:block">Organic produce, farm dairy &amp; pantry staples</p>
+      {/* 6. "Fresh Farm Groceries" Section */}
+      <section aria-labelledby="groceries-heading" className="space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+            <span className="p-2 sm:p-2.5 rounded-2xl bg-grocery-100 dark:bg-grocery-950/60 text-grocery-600 dark:text-grocery-400 shadow-soft flex-shrink-0">
+              <Carrot className="h-5 w-5 sm:h-6 sm:w-6" />
+            </span>
+            <div className="min-w-0">
+              <h2 id="groceries-heading" className="text-base sm:text-xl font-black text-neutral-900 dark:text-slate-100 font-heading truncate">
+                Fresh Farm Groceries
+              </h2>
+              <p className="text-xs text-neutral-500 dark:text-slate-400 hidden xs:block">Organic produce, farm dairy &amp; pantry staples</p>
+            </div>
+          </div>
+          <Link
+            to="/products?type=grocery"
+            className="whitespace-nowrap flex-shrink-0 text-xs font-bold text-grocery-600 hover:text-grocery-700 dark:text-grocery-400 flex items-center gap-1 group py-1"
+          >
+            <span>Explore Mart</span>
+            <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 w-full">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <ProductCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : sections.groceries && sections.groceries.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 w-full">
+            {sections.groceries.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-dashed border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/50 dark:bg-emerald-950/20 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 text-center sm:text-left flex-col sm:flex-row">
+              <div className="h-12 w-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+                <Carrot className="h-6 w-6" />
+              </div>
+              <div>
+                <h3 className="text-sm sm:text-base font-black text-neutral-900 dark:text-slate-100">
+                  Groceries Section Ready
+                </h3>
+                <p className="text-xs text-neutral-500 dark:text-slate-400 mt-0.5">
+                  Fresh fruits, vegetables, dairy &amp; daily essentials will appear here once added from the Admin Panel.
+                </p>
               </div>
             </div>
             <Link
               to="/products?type=grocery"
-              className="whitespace-nowrap flex-shrink-0 text-xs font-bold text-grocery-600 hover:text-grocery-700 dark:text-grocery-400 flex items-center gap-1 group py-1"
+              className="whitespace-nowrap px-4 py-2 rounded-2xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors"
             >
-              <span>Explore Mart</span>
-              <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+              Browse Mart
             </Link>
           </div>
+        )}
+      </section>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 w-full">
-            {loading
-              ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
-              : sections.groceries.map((product) => <ProductCard key={product._id} product={product} />)}
+      {/* 7. "Medicines & Wellness" Section */}
+      <section aria-labelledby="medicines-heading" className="space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+            <span className="p-2 sm:p-2.5 rounded-2xl bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 shadow-soft flex-shrink-0">
+              <Pill className="h-5 w-5 sm:h-6 sm:w-6" />
+            </span>
+            <div className="min-w-0">
+              <h2 id="medicines-heading" className="text-base sm:text-xl font-black text-neutral-900 dark:text-slate-100 font-heading truncate">
+                Medicines &amp; Wellness
+              </h2>
+              <p className="text-xs text-neutral-500 dark:text-slate-400 hidden xs:block">OTC relief, health supplements &amp; personal care</p>
+            </div>
           </div>
-        </section>
-      )}
+          <Link
+            to="/products?type=medicine"
+            className="whitespace-nowrap flex-shrink-0 text-xs font-bold text-sky-600 hover:text-sky-700 dark:text-sky-400 flex items-center gap-1 group py-1"
+          >
+            <span>Explore Pharmacy</span>
+            <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 w-full">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <ProductCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : sections.medicines && sections.medicines.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 w-full">
+            {sections.medicines.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-dashed border-sky-200 dark:border-sky-800/70 bg-sky-50/50 dark:bg-sky-950/20 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 text-center sm:text-left flex-col sm:flex-row">
+              <div className="h-12 w-12 rounded-2xl bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400 flex items-center justify-center flex-shrink-0">
+                <Pill className="h-6 w-6" />
+              </div>
+              <div>
+                <h3 className="text-sm sm:text-base font-black text-neutral-900 dark:text-slate-100">
+                  Medicines Section Ready
+                </h3>
+                <p className="text-xs text-neutral-500 dark:text-slate-400 mt-0.5">
+                  Healthcare essentials, OTC medicines &amp; wellness products will appear here once added from the Admin Panel.
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/products?type=medicine"
+              className="whitespace-nowrap px-4 py-2 rounded-2xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition-colors"
+            >
+              Browse Pharmacy
+            </Link>
+          </div>
+        )}
+      </section>
 
       {/* 6.5. New: CraveCourier Promise Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">

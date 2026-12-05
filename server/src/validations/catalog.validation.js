@@ -11,7 +11,7 @@ export const createCategorySchema = z.object({
     .string({ required_error: 'Category image URL is required' })
     .url('Image must be a valid URL'),
   description: z.string().trim().max(300).optional(),
-  type: z.enum(['food', 'grocery', 'both']).default('both'),
+  type: z.enum(['food', 'grocery', 'medicine', 'both']).default('both'),
   displayOrder: z.coerce.number().int().default(0),
   isActive: z.boolean().default(true),
 });
@@ -42,8 +42,8 @@ export const createProductSchema = z.object({
     .trim(),
   stock: z.coerce.number().int().min(0).default(50),
   category: z.string({ required_error: 'Category ID is required' }),
-  type: z.enum(['food', 'grocery'], {
-    errorMap: () => ({ message: "Type must be either 'food' or 'grocery'" }),
+  type: z.enum(['food', 'grocery', 'medicine'], {
+    errorMap: () => ({ message: "Type must be 'food', 'grocery', or 'medicine'" }),
   }),
   isVeg: z.boolean().default(true),
   tags: z.array(z.string()).optional(),

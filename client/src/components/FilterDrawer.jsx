@@ -65,16 +65,17 @@ export default function FilterDrawer({
 
         {/* Scrollable Filter Options */}
         <div className="p-4 space-y-5 overflow-y-auto flex-1 divide-y divide-neutral-100 dark:divide-slate-800 text-xs">
-          {/* 1. Type Selector (All / Food / Grocery) */}
+          {/* 1. Type Selector (All / Food / Grocery / Medicine) */}
           <div>
             <label className="block font-bold text-neutral-800 dark:text-slate-200 mb-2 uppercase tracking-wider text-[10px]">
               Platform Section
             </label>
-            <div className="grid grid-cols-3 gap-1.5 bg-neutral-100 dark:bg-slate-800 p-1 rounded-xl">
+            <div className="grid grid-cols-4 gap-1 bg-neutral-100 dark:bg-slate-800 p-1 rounded-xl">
               {[
                 { label: 'All', value: 'all' },
                 { label: 'Food', value: 'food' },
                 { label: 'Grocery', value: 'grocery' },
+                { label: 'Medicine', value: 'medicine' },
               ].map((opt) => (
                 <button
                   key={opt.value}

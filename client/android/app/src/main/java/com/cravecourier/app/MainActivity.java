@@ -1,6 +1,7 @@
 package com.cravecourier.app;
 
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.View;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -23,11 +24,18 @@ public class MainActivity extends BridgeActivity {
 
         View contentView = findViewById(android.R.id.content);
         if (contentView != null) {
+            final int extraTopNotchPx = Math.round(
+                TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP,
+                    12,
+                    getResources().getDisplayMetrics()
+                )
+            );
             ViewCompat.setOnApplyWindowInsetsListener(contentView, (v, windowInsets) -> {
                 Insets insets = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
                 );
-                v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                v.setPadding(insets.left, insets.top + extraTopNotchPx, insets.right, insets.bottom);
                 return WindowInsetsCompat.CONSUMED;
             });
         }

@@ -231,7 +231,7 @@ export const getAutocompleteSuggestions = asyncHandler(async (req, res) => {
  * @access Public
  */
 export const getFeaturedSections = asyncHandler(async (req, res) => {
-  const [deals, popular, groceries] = await Promise.all([
+  const [deals, popular, groceries, medicines] = await Promise.all([
     // Deals (Products with active discounts)
     Product.find({ isActive: true, discountPrice: { $gt: 0 } })
       .populate('category', 'name slug')
@@ -252,6 +252,13 @@ export const getFeaturedSections = asyncHandler(async (req, res) => {
       .sort({ createdAt: -1 })
       .limit(8)
       .lean(),
+
+    // Medicines & Wellness
+    Product.find({ isActive: true, type: 'medicine' })
+      .populate('category', 'name slug')
+      .sort({ createdAt: -1 })
+      .limit(8)
+      .lean(),
   ]);
 
   return res.status(200).json(
@@ -261,6 +268,7 @@ export const getFeaturedSections = asyncHandler(async (req, res) => {
         deals,
         popular,
         groceries,
+        medicines,
       },
       'Featured sections retrieved'
     )

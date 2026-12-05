@@ -1938,7 +1938,7 @@ export default function AdminDashboard() {
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-neutral-900">Product Catalog</h1>
                   <p className="text-xs text-neutral-500">
-                    Add new food & grocery items, adjust real-time stock levels, and set discounts.
+                    Add new food, grocery &amp; medicine items, adjust real-time stock levels, and set discounts.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
@@ -1983,6 +1983,70 @@ export default function AdminDashboard() {
                     <Plus className="h-4 w-4" />
                     <span>Add Product</span>
                   </button>
+                  <button
+                    onClick={() =>
+                      setProductModal({
+                        isOpen: true,
+                        isEdit: false,
+                        data: {
+                          _id: null,
+                          productId: '',
+                          name: '',
+                          brand: '',
+                          subcategory: '',
+                          price: '',
+                          mrp: '',
+                          discountPrice: '',
+                          unit: '1 pack',
+                          stock: 100,
+                          category: categories[0]?._id || '',
+                          type: 'grocery',
+                          isVeg: true,
+                          isFeatured: false,
+                          isBestseller: false,
+                          images: ['https://images.unsplash.com/photo-1542838132-92c53300491e?w=600'],
+                          description: '',
+                          variants: [],
+                        },
+                      })
+                    }
+                    className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 transition-all"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Add Grocery</span>
+                  </button>
+                  <button
+                    onClick={() =>
+                      setProductModal({
+                        isOpen: true,
+                        isEdit: false,
+                        data: {
+                          _id: null,
+                          productId: '',
+                          name: '',
+                          brand: '',
+                          subcategory: '',
+                          price: '',
+                          mrp: '',
+                          discountPrice: '',
+                          unit: '1 strip',
+                          stock: 100,
+                          category: categories[0]?._id || '',
+                          type: 'medicine',
+                          isVeg: true,
+                          isFeatured: false,
+                          isBestseller: false,
+                          images: ['https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600'],
+                          description: '',
+                          variants: [],
+                        },
+                      })
+                    }
+                    className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-md shadow-sky-600/20 transition-all"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Add Medicine</span>
+                  </button>
                 </div>
               </div>
 
@@ -2022,7 +2086,11 @@ export default function AdminDashboard() {
                           <td className="py-3 px-4">
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                                prod.type === 'food' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
+                                prod.type === 'food'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : prod.type === 'medicine'
+                                  ? 'bg-sky-100 text-sky-800'
+                                  : 'bg-emerald-100 text-emerald-800'
                               }`}
                             >
                               {prod.type}
@@ -2948,6 +3016,7 @@ export default function AdminDashboard() {
                   >
                     <option value="food">Restaurant Food</option>
                     <option value="grocery">Quick Mart Grocery</option>
+                    <option value="medicine">Medicines &amp; Wellness</option>
                   </select>
                 </div>
               </div>

@@ -27,7 +27,7 @@ const categorySchema = new mongoose.Schema(
     subcategories: [{ type: String, trim: true }],
     type: {
       type: String,
-      enum: ['food', 'grocery', 'both'],
+      enum: ['food', 'grocery', 'medicine', 'both'],
       default: 'both',
       index: true,
     },
