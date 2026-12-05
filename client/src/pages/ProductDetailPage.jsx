@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useCartStore } from '../store/useCartStore';
 import { useWishlistStore } from '../store/useWishlistStore';
@@ -20,10 +20,13 @@ import {
   Flame,
   Truck,
   Layers,
+  ArrowLeft,
+  MapPin,
 } from 'lucide-react';
 
 export default function ProductDetailPage() {
   const { identifier } = useParams();
+  const navigate = useNavigate();
 
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
@@ -153,33 +156,42 @@ export default function ProductDetailPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-10">
-      {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" className="flex items-center space-x-2 text-xs text-neutral-400">
-        <Link to="/" className="hover:text-emerald-600 transition-colors">Home</Link>
-        <span>/</span>
-        <Link to="/products" className="hover:text-emerald-600 transition-colors">CraveCourier</Link>
-        {product.category && (
-          <>
-            <span>/</span>
-            <Link
-              to={`/products?category=${product.category?.slug || product.category}`}
-              className="hover:text-emerald-600 transition-colors"
-            >
-              {product.category?.name || product.category || 'Category'}
-            </Link>
-          </>
-        )}
-        <span>/</span>
-        <span className="text-neutral-800 dark:text-slate-200 font-medium truncate max-w-[150px] sm:max-w-xs">
-          {cleanName}
+    <div className="w-full max-w-6xl mx-auto px-3.5 sm:px-4 py-4 sm:py-6 space-y-8 overflow-x-hidden">
+      {/* Dribbble-style Top Bar (Back / Details / Wishlist) */}
+      <div className="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="h-10 w-10 rounded-full bg-white dark:bg-slate-900 border border-neutral-200/80 dark:border-slate-800 flex items-center justify-center text-neutral-700 dark:text-slate-200 shadow-xs hover:bg-neutral-50 active:scale-90 transition-all"
+          aria-label="Go back"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </button>
+
+        <span className="text-sm sm:text-base font-black font-heading text-neutral-900 dark:text-slate-100">
+          Details
         </span>
-      </nav>
+
+        <button
+          type="button"
+          onClick={handleWishlistClick}
+          className={`h-10 w-10 rounded-full border flex items-center justify-center shadow-xs transition-all active:scale-90 ${
+            isInWishlist
+              ? 'bg-rose-50 dark:bg-rose-950/80 border-rose-200 dark:border-rose-800 text-rose-500'
+              : 'bg-white dark:bg-slate-900 border-neutral-200/80 dark:border-slate-800 text-neutral-500 hover:text-rose-500'
+          }`}
+          title={isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist'}
+          aria-label="Wishlist"
+        >
+          <Heart className={`h-4 w-4 ${isInWishlist ? 'fill-rose-500 text-rose-500' : ''}`} />
+        </button>
+      </div>
 
       {/* Main Product Showcase Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-start">
-        {/* Left: 1:1 Square High-Res Product Photography */}
-        <div className="relative aspect-square w-full rounded-3xl overflow-hidden bg-neutral-50 dark:bg-slate-900 shadow-sm border border-neutral-200/80 dark:border-slate-800 p-6 flex items-center justify-center">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-12 items-start">
+        {/* Left: Dribbble-style Centered Hero Backdrop with Floating Badges */}
+        <div className="relative aspect-[4/3] sm:aspect-square w-full rounded-3xl overflow-hidden bg-gradient-to-b from-orange-50/90 via-amber-50/50 to-white dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 shadow-soft border border-orange-100/70 dark:border-slate-800 p-6 flex items-center justify-center">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,122,0,0.12),transparent_65%)]" />
           <img
             src={product.images?.[0] || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'}
             alt={cleanName}
@@ -188,73 +200,73 @@ export default function ProductDetailPage() {
               e.currentTarget.onerror = null;
               e.currentTarget.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800';
             }}
-            className="w-full h-full object-contain"
+            className="relative z-10 w-full h-full object-contain drop-shadow-xl"
           />
 
+          <span className="absolute top-4 left-4 z-20 -rotate-6 px-3 py-1 rounded-full text-[11px] font-black bg-white/95 dark:bg-slate-800 text-neutral-800 dark:text-slate-100 shadow-md border border-neutral-100 dark:border-slate-700">
+            {product.isVeg ? '100% Pure Veg' : '100% Fresh'}
+          </span>
+
           {hasDiscount && discountPercent > 0 && (
-            <span className="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white shadow-md">
+            <span className="absolute bottom-4 right-4 z-20 rotate-3 px-3 py-1 rounded-full text-xs font-black bg-rose-500 text-white shadow-md">
               {discountPercent}% OFF
             </span>
           )}
-
-          {/* Wishlist Button */}
-          <button
-            type="button"
-            onClick={handleWishlistClick}
-            className={`absolute top-4 right-4 p-2.5 rounded-2xl backdrop-blur-md shadow-md transition-all active:scale-90 ${
-              isInWishlist
-                ? 'bg-rose-50 dark:bg-rose-950/80 text-rose-500'
-                : 'bg-white/80 dark:bg-slate-800/80 text-neutral-400 hover:text-rose-500'
-            }`}
-            title={isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist'}
-          >
-            <Heart className={`h-5 w-5 ${isInWishlist ? 'fill-rose-500 text-rose-500' : ''}`} />
-          </button>
         </div>
 
-        {/* Right: Product Details & Purchase Form */}
-        <div className="space-y-6">
-          <div>
-            {/* Brand & Subcategory Pills */}
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              {product.brand && (
-                <span className="px-2.5 py-0.5 rounded-lg text-xs font-black tracking-wider uppercase bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300">
-                  {product.brand}
-                </span>
-              )}
-              {product.subcategory && (
-                <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-neutral-100 dark:bg-slate-800 text-neutral-600 dark:text-slate-300">
-                  {product.subcategory}
-                </span>
-              )}
-              {product.productId && (
-                <span className="text-[11px] font-mono text-neutral-400">
-                  ID: {product.productId}
+        {/* Right: Dribbble-style Clean Detail Sheet */}
+        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-neutral-100 dark:border-slate-800 p-5 sm:p-7 shadow-soft space-y-5">
+          {/* Title on Left + Price on Right */}
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-black font-heading text-neutral-900 dark:text-slate-100 leading-tight">
+                {cleanName}
+              </h1>
+              <p className="inline-flex items-center gap-1 text-xs text-neutral-500 dark:text-slate-400 mt-1 font-medium">
+                <MapPin className="h-3.5 w-3.5 text-brand-500 flex-shrink-0" />
+                <span>{product.brand || 'CraveCourier Kitchen'} &bull; Chirgaon</span>
+              </p>
+            </div>
+
+            <div className="text-right flex-shrink-0">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                Price
+              </span>
+              <span className="text-xl sm:text-2xl font-black font-heading text-neutral-900 dark:text-slate-100">
+                ₹{sellingPrice % 1 === 0 ? sellingPrice : sellingPrice.toFixed(2)}
+              </span>
+              {hasDiscount && (
+                <span className="block text-[11px] text-neutral-400 line-through">
+                  ₹{mrp % 1 === 0 ? mrp : mrp.toFixed(2)}
                 </span>
               )}
             </div>
-
-            <h1 className="text-2xl sm:text-3xl font-black font-heading text-neutral-900 dark:text-slate-100 leading-tight">
-              {cleanName}
-            </h1>
-
-            <p className="text-xs text-neutral-500 dark:text-slate-400 mt-1">
-              Package Size: {activeVariant ? activeVariant.size : product.unit}
-            </p>
           </div>
 
-          {/* Rating & Stock Badges */}
-          <div className="flex items-center space-x-3 text-xs">
-            <span className="inline-flex items-center gap-1 font-bold text-amber-700 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-3 py-1 rounded-full">
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-              <span>{product.rating?.average || 4.5}</span>
-              <span className="text-neutral-400 font-normal">({product.rating?.count || 48} reviews)</span>
-            </span>
-
-            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-3 py-1 rounded-full">
-              <Check className="h-3 w-3 text-emerald-600" />
-              <span>{product.stock > 0 ? 'In Stock (Ready to Dispatch)' : 'Out of Stock'}</span>
-            </span>
+          {/* 4-Column Pastel Quick-Info Cards (Dribbble-inspired) */}
+          <div className="grid grid-cols-4 gap-2">
+            <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/50 p-2.5 text-center">
+              <span className="block text-[10px] font-semibold text-neutral-500 dark:text-slate-400">Delivery</span>
+              <span className="block text-xs sm:text-sm font-black text-neutral-900 dark:text-slate-100 mt-0.5">20 min</span>
+            </div>
+            <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50 p-2.5 text-center">
+              <span className="block text-[10px] font-semibold text-neutral-500 dark:text-slate-400">Portion</span>
+              <span className="block text-xs sm:text-sm font-black text-neutral-900 dark:text-slate-100 mt-0.5 truncate">
+                {activeVariant ? activeVariant.size : product.unit || '1 unit'}
+              </span>
+            </div>
+            <div className="rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/50 p-2.5 text-center">
+              <span className="block text-[10px] font-semibold text-neutral-500 dark:text-slate-400">Rating</span>
+              <span className="block text-xs sm:text-sm font-black text-neutral-900 dark:text-slate-100 mt-0.5">
+                {product.rating?.average || 4.8} ★
+              </span>
+            </div>
+            <div className="rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-900/50 p-2.5 text-center">
+              <span className="block text-[10px] font-semibold text-neutral-500 dark:text-slate-400">Stock</span>
+              <span className="block text-xs sm:text-sm font-black text-neutral-900 dark:text-slate-100 mt-0.5">
+                {product.stock > 0 ? 'Ready' : 'Out'}
+              </span>
+            </div>
           </div>
 
           {/* Interactive Pack Size / Variant Picker */}

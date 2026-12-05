@@ -127,39 +127,35 @@ export default function HomePage() {
         </Link>
       </div>
 
-      {/* 1. Modern Gradient Hero Section */}
-      <section className="relative rounded-3xl sm:rounded-4xl bg-gradient-to-br from-[#FF541E] via-[#FF6B35] to-amber-500 p-5 sm:p-10 text-white shadow-glow">
+      {/* 1. Dribbble-Inspired Soft Pastel Hero + Search */}
+      <section className="relative rounded-3xl sm:rounded-4xl bg-gradient-to-br from-emerald-50 via-lime-50/80 to-orange-50/80 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 border border-emerald-100/80 dark:border-slate-800 p-4 sm:p-8 text-neutral-900 dark:text-white shadow-soft">
         <div className="absolute inset-0 overflow-hidden rounded-3xl sm:rounded-4xl pointer-events-none">
-          <div className="absolute right-[-40px] bottom-[-40px] w-80 h-80 rounded-full bg-white/15 blur-3xl" />
-          <div className="absolute right-20 top-[-20px] w-64 h-64 rounded-full bg-amber-300/25 blur-2xl" />
+          <div className="absolute right-[-30px] top-[-30px] w-56 h-56 rounded-full bg-emerald-300/20 dark:bg-emerald-500/10 blur-3xl" />
+          <div className="absolute left-[-20px] bottom-[-30px] w-56 h-56 rounded-full bg-orange-300/20 dark:bg-brand-500/10 blur-3xl" />
         </div>
 
         <div className="relative z-20 max-w-xl space-y-3 sm:space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-white/20 backdrop-blur-md shadow-xs">
-            <Zap className="h-3.5 w-3.5 text-amber-200 animate-bounce" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-white/80 dark:bg-slate-800/80 border border-emerald-200/70 dark:border-slate-700 text-emerald-700 dark:text-emerald-300 shadow-2xs">
+            <Zap className="h-3.5 w-3.5 text-brand-500 animate-bounce" />
             <span>20-Minute Express Hyperlocal Delivery</span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight font-heading">
-            Craving Hot Pizzas, Burgers &amp; Loaded Fries?
+          <h1 className="text-xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight font-heading text-neutral-900 dark:text-white">
+            Delicious Food, Fresh &amp; Fast to Your Door
           </h1>
 
-          <p className="text-xs sm:text-sm text-orange-50/90 max-w-md font-medium leading-relaxed">
-            Hand-tossed crusts, kulhad pizzas, crispy burgers &amp; cheesy fries delivered piping hot to your door.
-          </p>
-
-          <div className="pt-1 max-w-md relative z-30">
+          <div className="pt-0.5 max-w-md relative z-30">
             <SearchBar placeholder="Search pizzas, burgers, sandwiches, fries..." />
           </div>
 
           {/* Quick Craving Tag Chips */}
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]">
-            <span className="text-orange-100 font-semibold mr-1">Trending:</span>
+            <span className="text-neutral-500 dark:text-slate-400 font-semibold mr-0.5">Trending:</span>
             {['Margherita', 'Kulhad Pizza', 'Cheese Burger', 'Peri-Peri Fries'].map((tag) => (
               <Link
                 key={tag}
                 to={`/products?search=${encodeURIComponent(tag)}`}
-                className="px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold backdrop-blur-xs transition-colors"
+                className="px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-slate-800 hover:bg-brand-500 hover:text-white text-neutral-700 dark:text-slate-200 border border-neutral-200/70 dark:border-slate-700 font-bold transition-colors shadow-2xs"
               >
                 {tag}
               </Link>
@@ -167,7 +163,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="hidden lg:flex absolute right-10 bottom-4 items-center justify-center pointer-events-none drop-shadow-2xl z-10">
+        <div className="hidden lg:flex absolute right-10 bottom-3 items-center justify-center pointer-events-none drop-shadow-2xl z-10">
           <img
             src="/crave-courier-rider.png"
             alt="Cravecourier Express Delivery"
@@ -252,12 +248,17 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="flex items-center space-x-2 sm:space-x-3 overflow-x-auto pb-2 scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-0.5">
+        <div className="flex items-start space-x-3.5 sm:space-x-5 overflow-x-auto pb-2 scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-0.5">
           <Link
             to="/products"
-            className="flex-shrink-0 flex items-center space-x-2 bg-gradient-to-r from-[#FF541E] to-[#FF7A00] text-white rounded-full px-4 sm:px-5 py-2 font-bold text-xs shadow-md shadow-brand-500/20 hover:opacity-95 transition-all hover:scale-105"
+            className="flex-shrink-0 flex flex-col items-center gap-1.5 group w-16 sm:w-20"
           >
-            <span>🔥 All Menu</span>
+            <span className="h-14 w-14 sm:h-16 sm:w-16 rounded-full bg-gradient-to-tr from-[#FF541E] to-[#FF7A00] text-white flex items-center justify-center text-xl shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform">
+              🔥
+            </span>
+            <span className="text-[11px] font-bold text-neutral-800 dark:text-slate-200 truncate w-full text-center">
+              All Menu
+            </span>
           </Link>
 
           {loading ? (
@@ -266,28 +267,32 @@ export default function HomePage() {
             (categories.length > 0
               ? categories
               : [
-                  { slug: 'burgers', name: 'Burgers 🍔', image: '/images/products/veg-aloo-tikki-cheese-burger.jpg' },
-                  { slug: 'pizzas', name: 'Pizzas 🍕', image: '/images/products/margherita-pizza.jpg' },
-                  { slug: 'sandwiches', name: 'Sandwiches 🥪', image: '/images/products/cheese-corn-grilled-paneer-sandwich.jpg' },
-                  { slug: 'fries-sides', name: 'Fries & Sides 🍟', image: '/images/products/peri-peri-fries.jpg' },
+                  { slug: 'burgers', name: 'Burgers', image: '/images/products/veg-aloo-tikki-cheese-burger.jpg' },
+                  { slug: 'pizzas', name: 'Pizzas', image: '/images/products/margherita-pizza.jpg' },
+                  { slug: 'sandwiches', name: 'Sandwiches', image: '/images/products/cheese-corn-grilled-paneer-sandwich.jpg' },
+                  { slug: 'fries-sides', name: 'Fries', image: '/images/products/peri-peri-fries.jpg' },
                 ]
             ).map((cat) => (
               <Link
                 key={cat.slug || cat._id}
                 to={`/products?category=${cat.slug}`}
-                className="flex-shrink-0 flex items-center space-x-2 bg-white dark:bg-slate-900 hover:bg-brand-50 dark:hover:bg-slate-800 border border-neutral-200/80 dark:border-slate-800 rounded-full pl-2 pr-3.5 py-1.5 font-bold text-xs text-neutral-800 dark:text-slate-200 shadow-soft hover:border-brand-300 dark:hover:border-brand-500/50 transition-all hover:scale-105"
+                className="flex-shrink-0 flex flex-col items-center gap-1.5 group w-16 sm:w-20"
               >
-                <img
-                  src={cat.image}
-                  alt={cat.name}
-                  loading="lazy"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = '/images/products/margherita-pizza.jpg';
-                  }}
-                  className="h-6 w-6 rounded-full object-cover ring-1 ring-neutral-200 dark:ring-slate-700"
-                />
-                <span className="whitespace-nowrap">{cat.name}</span>
+                <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-full p-1 bg-white dark:bg-slate-900 border border-neutral-200/80 dark:border-slate-800 shadow-soft group-hover:border-brand-400 group-hover:scale-105 transition-all overflow-hidden">
+                  <img
+                    src={cat.image}
+                    alt={cat.name}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/images/products/margherita-pizza.jpg';
+                    }}
+                    className="h-full w-full rounded-full object-cover"
+                  />
+                </div>
+                <span className="text-[11px] font-bold text-neutral-700 dark:text-slate-300 truncate w-full text-center">
+                  {cat.name}
+                </span>
               </Link>
             ))
           )}

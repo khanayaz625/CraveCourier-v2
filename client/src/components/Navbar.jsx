@@ -12,6 +12,8 @@ import {
   Sun,
   Moon,
   Heart,
+  MapPin,
+  ChevronDown,
 } from 'lucide-react';
 import NotificationBell from './notifications/NotificationBell';
 import BrandLogo from './BrandLogo';
@@ -38,6 +40,12 @@ export default function Navbar() {
 
   const cartItemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = wishlistItems.length;
+  const primaryAddress = Array.isArray(user?.addresses) && user.addresses.length > 0
+    ? user.addresses.find((a) => a.isDefault) || user.addresses[0]
+    : null;
+  const locationLabel = primaryAddress?.city
+    ? `${primaryAddress.city}${primaryAddress.state ? `, ${primaryAddress.state}` : ''}`
+    : 'Chirgaon, Jhansi';
 
   const handleLogout = async () => {
     await logout();
@@ -48,20 +56,31 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-neutral-200/80 dark:border-slate-800 px-3 sm:px-4 py-2 sm:py-2.5 safe-top shadow-soft transition-colors duration-200">
       <div className="max-w-6xl mx-auto">
         {/* ============================================================== */}
-        {/* MOBILE HEADER LAYOUT (Flex Justify-Between: Zero Overlap)       */}
+        {/* MOBILE HEADER LAYOUT (Dribbble-inspired Location + Bell + Avatar) */}
         {/* ============================================================== */}
         <div className="flex items-center justify-between w-full sm:hidden gap-2">
-          {/* Mobile Left: Full CraveCourier Brand Logo */}
-          <Link to="/" className="flex items-center group min-w-0 flex-shrink">
-            <BrandLogo size="sm" />
+          {/* Mobile Left: Location Pill */}
+          <Link to="/account" className="flex items-center gap-2.5 min-w-0 flex-shrink group">
+            <span className="h-9 w-9 rounded-full bg-brand-50 dark:bg-brand-950/60 border border-brand-200/70 dark:border-brand-800/70 flex items-center justify-center text-brand-500 flex-shrink-0 shadow-2xs">
+              <MapPin className="h-4 w-4" />
+            </span>
+            <div className="min-w-0 leading-tight">
+              <span className="block text-[10px] font-semibold text-neutral-400 dark:text-slate-400">
+                Location
+              </span>
+              <span className="flex items-center gap-1 text-xs font-black text-neutral-900 dark:text-slate-100 truncate max-w-[155px]">
+                <span className="truncate">{locationLabel}</span>
+                <ChevronDown className="h-3 w-3 text-neutral-400 flex-shrink-0" />
+              </span>
+            </div>
           </Link>
 
-          {/* Mobile Right: Theme Toggle & User Actions */}
-          <div className="flex items-center space-x-1 flex-shrink-0">
+          {/* Mobile Right: Theme Toggle, Notification Bell & User Avatar */}
+          <div className="flex items-center space-x-1.5 flex-shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-1.5 rounded-xl text-neutral-500 dark:text-slate-400 hover:text-neutral-900 dark:hover:text-slate-100 hover:bg-neutral-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center"
+              className="p-2 rounded-full bg-neutral-100/80 dark:bg-slate-800 text-neutral-600 dark:text-slate-300 hover:bg-neutral-200 dark:hover:bg-slate-700 transition-colors flex items-center justify-center"
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               aria-label="Toggle Dark Mode"
             >
@@ -76,38 +95,13 @@ export default function Navbar() {
               <>
                 <NotificationBell />
 
-                {/* Mobile Top View Cart Shortcut */}
-                <Link
-                  to="/cart"
-                  className="relative p-1.5 rounded-xl text-neutral-700 dark:text-slate-300 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/40 transition-colors flex items-center justify-center"
-                  title="View Cart"
-                  aria-label="View Cart"
-                >
-                  <ShoppingBag className="h-4 w-4" />
-                  {cartItemCount > 0 && (
-                    <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-brand-500 text-white text-[9px] font-black flex items-center justify-center shadow-xs animate-pop">
-                      {cartItemCount > 99 ? '99+' : cartItemCount}
-                    </span>
-                  )}
-                </Link>
-
                 <Link
                   to="/account"
                   title="My Account"
-                  className="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-brand-500 transition-all"
+                  className="flex items-center justify-center p-0.5 rounded-full ring-2 ring-brand-500/20 hover:ring-brand-500 transition-all"
                 >
                   <UserAvatar user={user} size="sm" />
                 </Link>
-
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  title="Logout"
-                  className="p-1.5 rounded-xl text-neutral-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
-                  aria-label="Logout"
-                >
-                  <LogOut className="h-4 w-4" />
-                </button>
               </>
             ) : (
               <Link

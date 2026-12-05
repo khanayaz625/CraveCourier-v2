@@ -378,7 +378,7 @@ export default function ProductListingPage() {
       )}
 
       {/* Main Grid + Desktop Sidebar Layout */}
-      <div className="flex items-start gap-6">
+      <div className="flex items-start lg:gap-6">
         <div className="hidden lg:block w-64 flex-shrink-0">
           <FilterDrawer
             isOpen={true}
@@ -401,7 +401,7 @@ export default function ProductListingPage() {
           />
         </div>
 
-        <div className="flex-1 space-y-5">
+        <div className="flex-1 w-full min-w-0 space-y-5">
           <div className="flex items-center justify-between text-xs text-neutral-500 dark:text-slate-400 font-medium">
             <span>
               Showing <strong className="text-neutral-900 dark:text-slate-100">{products.length}</strong> of{' '}
