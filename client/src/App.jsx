@@ -128,7 +128,7 @@ function AppLayout() {
       <NotificationDrawer />
       <AuthRequiredModal />
 
-      <main className={`flex-1 ${hideBottomPadding ? 'pb-4 flex flex-col' : 'pb-28 md:pb-8'}`}>
+      <main className={`flex-1 w-full min-w-0 overflow-x-hidden ${hideBottomPadding ? 'pb-4 flex flex-col' : 'pb-28 md:pb-8'}`}>
         <ErrorBoundary>
           <Suspense fallback={<RouteLoader />}>
             <AnimatePresence mode="wait" custom={direction} initial={false}>
@@ -140,7 +140,7 @@ function AppLayout() {
                 animate="center"
                 exit="exit"
                 transition={{ type: 'spring', stiffness: 360, damping: 32, mass: 0.8 }}
-                className="flex-1 flex flex-col"
+                className="flex-1 flex flex-col w-full min-w-0"
               >
                 <Routes location={location}>
               {/* Public Auth Routes */}

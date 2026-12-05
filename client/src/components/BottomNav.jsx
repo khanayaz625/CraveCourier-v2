@@ -48,7 +48,7 @@ export default function BottomNav() {
       aria-label="Mobile Navigation"
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 px-2.5 pb-2 safe-bottom pointer-events-none"
     >
-      <div className="pointer-events-auto max-w-md mx-auto bg-white/92 dark:bg-slate-900/92 backdrop-blur-xl border border-neutral-200/90 dark:border-slate-800/90 rounded-3xl shadow-2xl shadow-black/15 dark:shadow-black/50 px-1.5 py-1.5">
+      <div className="pointer-events-auto max-w-md mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-neutral-200/90 dark:border-slate-800/90 rounded-3xl shadow-2xl shadow-black/15 dark:shadow-black/50 px-1.5 py-1.5">
         <div className="grid grid-cols-5 items-center">
           {navLinks.map((item) => {
             const Icon = item.icon;
@@ -66,7 +66,7 @@ export default function BottomNav() {
                   <motion.span
                     layoutId="instaBottomNavPill"
                     transition={{ type: 'spring', stiffness: 460, damping: 24, mass: 0.75 }}
-                    className="absolute inset-x-1.5 inset-y-0.5 rounded-2xl bg-gradient-to-b from-brand-500/12 to-amber-500/10 dark:from-brand-500/20 dark:to-amber-500/15 border border-brand-500/20"
+                    className="absolute inset-x-1.5 inset-y-0.5 rounded-2xl bg-gradient-to-b from-brand-500/15 to-amber-500/10 dark:from-brand-500/20 dark:to-amber-500/15 border border-brand-500/20"
                   />
                 )}
 

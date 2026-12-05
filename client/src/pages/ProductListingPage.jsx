@@ -159,7 +159,7 @@ export default function ProductListingPage() {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-3.5 sm:px-4 py-4 sm:py-6 space-y-5 overflow-x-hidden">
+    <div className="w-full max-w-6xl mx-auto px-3.5 sm:px-4 py-4 sm:py-6 space-y-5 overflow-x-hidden">
       {/* Redesigned Gradient Explore Banner */}
       <section className="relative rounded-3xl bg-gradient-to-br from-[#FF541E] via-[#FF6B35] to-amber-500 p-5 sm:p-7 text-white shadow-glow overflow-hidden">
         <div className="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/15 blur-2xl" />

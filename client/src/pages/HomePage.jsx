@@ -101,7 +101,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-3.5 sm:px-4 py-3 sm:py-5 space-y-6 sm:space-y-10 pb-28 md:pb-12 overflow-x-hidden">
+    <div className="w-full max-w-6xl mx-auto px-3.5 sm:px-4 py-3 sm:py-5 space-y-6 sm:space-y-10 pb-28 md:pb-12 overflow-x-hidden">
       {/* 0. Top Greeting & Live Delivery Offer Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-neutral-200/80 dark:border-slate-800 rounded-2xl px-3.5 py-2.5 shadow-2xs">
         <div className="flex items-center gap-2 min-w-0">
