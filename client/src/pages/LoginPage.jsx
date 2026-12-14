@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
 import { User, Bike, Lock, Mail, Eye, EyeOff, AlertCircle, ArrowRight, Shield } from 'lucide-react';
-import BrandLogo from '../components/BrandLogo';
 import { useHoldToAdmin } from '../hooks/useHoldToAdmin';
 
 export default function LoginPage() {
@@ -93,38 +92,101 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-60px)] relative overflow-hidden bg-gradient-to-b from-[#FFF5F0] via-white to-[#FFF0EA] dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex flex-col justify-center py-6 px-4 sm:px-6 lg:px-8">
-      <div className="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-gradient-to-tr from-rose-500/20 via-orange-500/20 to-amber-400/10 blur-3xl opacity-80 animate-pulse"></div>
-      <div className="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-gradient-to-bl from-orange-500/20 via-rose-500/15 to-amber-300/10 blur-3xl opacity-80"></div>
+    <div className="min-h-screen relative overflow-hidden bg-[#F8F9FB] dark:bg-slate-950 flex flex-col justify-center py-8 px-6 sm:px-8 safe-top">
+      {/* Subtle Background Food-Delivery Line-Art Doodles */}
+      <svg
+        className="pointer-events-none fixed top-16 right-6 w-12 h-12 text-neutral-400/20 dark:text-slate-600/20 rotate-12"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
+        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+      </svg>
+      <svg
+        className="pointer-events-none fixed top-44 left-4 w-12 h-12 text-neutral-400/20 dark:text-slate-600/20 -rotate-12"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
+        <path d="M4 12h16a8 8 0 0 1-16 0Z" />
+        <path d="M8 6c0-1 .5-2 1.5-2.5" />
+        <path d="M12 5c0-1 .5-2 1.5-2.5" />
+        <path d="M16 6c0-1 .5-2 1.5-2.5" />
+      </svg>
+      <svg
+        className="pointer-events-none fixed bottom-44 right-3 w-12 h-12 text-neutral-400/20 dark:text-slate-600/20 rotate-12"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
+        <path d="M15 11h.01M11 15h.01M16 16h.01M2 16l20 6-6-20A20 20 0 0 0 2 16Z" />
+      </svg>
+      <svg
+        className="pointer-events-none fixed bottom-28 left-2 w-14 h-14 text-neutral-400/20 dark:text-slate-600/20 -rotate-6"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
+        <circle cx="5.5" cy="17.5" r="3.5" />
+        <circle cx="18.5" cy="17.5" r="3.5" />
+        <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm-3 11.5V14l-3-3 4-3 2 3h2" />
+      </svg>
 
-      <div className="relative sm:mx-auto sm:w-full sm:max-w-md z-10">
+      <div className="relative mx-auto w-full max-w-sm z-10">
+        {/* Centered Orange Cloche-on-Wheels Brand Emblem */}
         <div className="text-center">
-          <div className="flex justify-center mb-3">
-            <BrandLogo variant="full" size="xl" />
+          <div className="flex justify-center mb-2">
+            <svg
+              className="h-14 w-14 text-[#F25C2A]"
+              viewBox="0 0 64 64"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M38 11c0 3 2 4 2 7" />
+              <path d="M44 9c0 3 2 4 2 7" />
+              <circle cx="32" cy="17" r="2.2" fill="currentColor" stroke="none" />
+              <path d="M16 40a16 16 0 0 1 32 0" />
+              <path d="M13 40h38" />
+              <path d="M7 29h14" />
+              <path d="M21 26l4 3-4 3" />
+              <path d="M11 35h7" />
+              <circle cx="22" cy="46" r="4" />
+              <circle cx="42" cy="46" r="4" />
+            </svg>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-rose-500/10 via-orange-500/10 to-amber-500/10 border border-orange-200/60 dark:border-orange-500/20 mb-3 shadow-xs">
-            <span className="flex h-2 w-2 rounded-full bg-rose-500 animate-ping"></span>
-            <span className="text-[11px] font-bold bg-gradient-to-r from-rose-600 via-orange-600 to-amber-600 bg-clip-text text-transparent uppercase tracking-wider">
-              🍕 Pizza 65 &amp; Express Delivery
-            </span>
+          <div className="text-2xl font-black tracking-tight text-[#F25C2A] font-heading">
+            CraveCourier
           </div>
+          <p className="text-xs font-medium text-neutral-500 dark:text-slate-400 mt-0.5">
+            Fresh food, delivered fast.
+          </p>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-neutral-900 dark:text-white tracking-tight">
-            Hungry?{' '}
-            <span className="bg-gradient-to-r from-[#FF541E] via-[#FF6B35] to-[#FFA000] bg-clip-text text-transparent">
-              Sign in &amp; Crave
-            </span>
+          <h1 className="mt-7 text-2xl sm:text-[26px] font-black text-neutral-900 dark:text-white tracking-tight font-heading">
+            Welcome Back!
           </h1>
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            Log in to order fresh food, track live riders, and earn rewards
+          <p className="mt-1 text-xs sm:text-sm text-neutral-500 dark:text-slate-400">
+            Sign in to satisfy your cravings
           </p>
         </div>
 
-        {/* Role Switcher Pill Container */}
-        <div className="mt-5 p-1 bg-gradient-to-r from-rose-100/70 via-orange-100/70 to-amber-100/70 dark:from-slate-800 dark:to-slate-800/80 rounded-2xl flex items-center border border-orange-200/50 dark:border-slate-700 shadow-inner relative">
+        {/* Clean Role Switcher (Customer / Delivery Partner + Hold-to-Admin) */}
+        <div className="mt-5 p-1 bg-white dark:bg-slate-900 rounded-xl flex items-center border border-neutral-200/80 dark:border-slate-800 shadow-2xs relative">
           {isHolding && (
-            <div className="absolute -top-7 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-[9px] font-black tracking-wider uppercase shadow-lg shadow-purple-500/40 flex items-center gap-1 animate-bounce z-50 pointer-events-none">
+            <div className="absolute -top-7 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-purple-600 text-white text-[9px] font-black tracking-wider uppercase shadow-lg flex items-center gap-1 animate-bounce z-50 pointer-events-none">
               <Shield className="h-3 w-3" />
               <span>Switching to Admin {progress}%</span>
             </div>
@@ -141,15 +203,15 @@ export default function LoginPage() {
               clearError();
             }}
             title="Customer mode (Hold to switch to Admin)"
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-bold rounded-xl transition-all duration-200 touch-manipulation select-none ${
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition-all touch-manipulation select-none ${
               isHolding
-                ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/40 scale-[1.02]'
+                ? 'bg-purple-600 text-white shadow-sm'
                 : role === 'customer'
-                ? 'bg-gradient-to-r from-[#FF541E] to-[#FF7A00] text-white shadow-md shadow-orange-500/25 scale-[1.01]'
-                : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white'
+                ? 'bg-[#F25C2A] text-white shadow-xs'
+                : 'text-neutral-500 dark:text-slate-400 hover:text-neutral-900 dark:hover:text-white'
             }`}
           >
-            {isHolding ? <Shield className="h-4 w-4 animate-pulse" /> : <User className="h-4 w-4" />}
+            {isHolding ? <Shield className="h-3.5 w-3.5 animate-pulse" /> : <User className="h-3.5 w-3.5" />}
             <span>{isHolding ? 'Admin' : 'Customer'}</span>
           </button>
           <button
@@ -160,35 +222,31 @@ export default function LoginPage() {
               setUnverifiedState(null);
               clearError();
             }}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-bold rounded-xl transition-all duration-200 ${
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition-all ${
               role === 'delivery'
-                ? 'bg-gradient-to-r from-[#FF541E] to-[#FF7A00] text-white shadow-md shadow-orange-500/25 scale-[1.01]'
-                : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white'
+                ? 'bg-[#F25C2A] text-white shadow-xs'
+                : 'text-neutral-500 dark:text-slate-400 hover:text-neutral-900 dark:hover:text-white'
             }`}
           >
-            <Bike className="h-4 w-4" />
+            <Bike className="h-3.5 w-3.5" />
             <span>Delivery Partner</span>
           </button>
         </div>
 
-        {/* Main Card */}
-        <div className="mt-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md py-6 px-5 sm:py-8 sm:px-8 shadow-2xl shadow-orange-950/10 dark:shadow-black/50 rounded-3xl border border-orange-100 dark:border-slate-800 relative">
-          <div className="absolute top-0 inset-x-8 h-1 bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 rounded-t-3xl"></div>
-
+        {/* Clean Borderless Form */}
+        <div className="mt-5">
           {unverifiedState && (
-            <div className="mb-5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/40 border border-orange-200 dark:border-orange-800/60 p-4 shadow-sm animate-pop">
-              <div className="flex items-start gap-3">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-tr from-orange-500 to-rose-500 text-white flex-shrink-0 shadow-sm mt-0.5">
-                  <AlertCircle className="h-5 w-5" />
-                </span>
+            <div className="mb-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 p-3.5 shadow-2xs animate-pop">
+              <div className="flex items-start gap-2.5">
+                <AlertCircle className="h-4 w-4 text-[#F25C2A] flex-shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-xs font-black text-orange-950 dark:text-orange-200 tracking-tight">
+                  <h4 className="text-xs font-black text-neutral-900 dark:text-orange-200">
                     Email Verification Required
                   </h4>
-                  <p className="text-[11px] text-orange-800 dark:text-orange-300 mt-0.5 leading-relaxed">
+                  <p className="text-[11px] text-neutral-700 dark:text-orange-300 mt-0.5 leading-relaxed">
                     {unverifiedState.message}
                   </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  <div className="mt-2.5 flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() =>
@@ -196,7 +254,7 @@ export default function LoginPage() {
                           state: { email: unverifiedState.email, role: unverifiedState.role },
                         })
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl text-white bg-gradient-to-r from-[#FF541E] to-[#FF7A00] shadow-sm hover:opacity-95 transition-all"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-lg text-white bg-[#F25C2A] shadow-2xs hover:opacity-95"
                     >
                       <span>Enter 6-Digit Code</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -208,7 +266,7 @@ export default function LoginPage() {
                           state: { email: unverifiedState.email, role: unverifiedState.role, autoResend: true },
                         })
                       }
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-xl text-orange-800 dark:text-orange-200 bg-white dark:bg-slate-800 border border-orange-200 dark:border-slate-700 hover:bg-orange-50 transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg text-neutral-700 dark:text-orange-200 bg-white dark:bg-slate-800 border border-neutral-200 dark:border-slate-700"
                     >
                       Resend OTP
                     </button>
@@ -219,7 +277,7 @@ export default function LoginPage() {
           )}
 
           {(localError || storeError) && !unverifiedState && (
-            <div className="mb-5 rounded-2xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/50 p-3.5 flex items-start space-x-2.5">
+            <div className="mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 p-3 flex items-start space-x-2">
               <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 flex-shrink-0 mt-0.5" />
               <p className="text-xs text-rose-700 dark:text-rose-300 font-medium leading-relaxed">
                 {localError || storeError}
@@ -229,11 +287,11 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-200 mb-1.5">
-                Email or Mobile Number
+              <label className="block text-xs font-semibold text-neutral-600 dark:text-slate-300 mb-1.5">
+                Email or Phone Number
               </label>
-              <div className="relative rounded-2xl shadow-xs">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400 dark:text-neutral-500">
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400 dark:text-slate-500">
                   <Mail className="h-4 w-4" />
                 </div>
                 <input
@@ -241,26 +299,18 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com or 9876543210"
-                  className="block w-full pl-10 pr-3.5 py-3 text-xs sm:text-sm border border-neutral-200 dark:border-slate-700 rounded-2xl bg-neutral-50/70 dark:bg-slate-800/60 text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#FF541E] focus:border-transparent transition-all"
+                  placeholder="hello@example.com or 9876543210"
+                  className="block w-full pl-10 pr-3.5 py-3 text-sm border border-neutral-200/90 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#F25C2A] focus:border-transparent shadow-2xs transition-all"
                 />
               </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-200">
-                  Password
-                </label>
-                <Link
-                  to="/forgot-password"
-                  className="text-xs font-semibold text-[#FF541E] hover:text-[#E03E00] dark:text-orange-400 transition-colors"
-                >
-                  Forgot password?
-                </Link>
-              </div>
-              <div className="relative rounded-2xl shadow-xs">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400 dark:text-neutral-500">
+              <label className="block text-xs font-semibold text-neutral-600 dark:text-slate-300 mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400 dark:text-slate-500">
                   <Lock className="h-4 w-4" />
                 </div>
                 <input
@@ -269,43 +319,48 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="block w-full pl-10 pr-11 py-3 text-xs sm:text-sm border border-neutral-200 dark:border-slate-700 rounded-2xl bg-neutral-50/70 dark:bg-slate-800/60 text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#FF541E] focus:border-transparent transition-all"
+                  className="block w-full pl-10 pr-11 py-3 text-sm border border-neutral-200/90 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#F25C2A] focus:border-transparent shadow-2xs transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-neutral-400 hover:text-neutral-600 dark:hover:text-slate-200 transition-colors"
                   aria-label="Toggle password visibility"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
+              </div>
+              <div className="mt-2 text-right">
+                <Link
+                  to="/forgot-password"
+                  className="text-xs font-semibold text-[#F25C2A] hover:underline transition-colors"
+                >
+                  Forgot Password?
+                </Link>
               </div>
             </div>
 
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full relative mt-2 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#FF541E] via-[#FF6B35] to-[#FF7A00] hover:from-[#E03E00] hover:to-[#F56E00] shadow-lg shadow-orange-500/30 transition-all duration-200 disabled:opacity-60 active:scale-[0.99]"
+              className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-[#F25C2A] hover:bg-[#e04b1a] shadow-md shadow-orange-500/25 transition-all duration-200 disabled:opacity-60 active:scale-[0.99]"
             >
               {isLoading ? (
                 <div className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
               ) : (
-                <>
-                  <span>Sign In as {role === 'delivery' ? 'Partner' : 'Customer'}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </>
+                <span>Sign In</span>
               )}
             </button>
           </form>
 
-          <div className="mt-5 text-center text-xs text-neutral-500 dark:text-neutral-400">
-            Don't have an account?{' '}
+          <div className="mt-7 text-center text-xs sm:text-sm text-neutral-600 dark:text-slate-400">
+            Don&apos;t have an account?{' '}
             <Link
               to="/register"
               state={{ defaultRole: role }}
-              className="font-bold text-[#FF541E] hover:text-[#E03E00] dark:text-orange-400 underline underline-offset-2 transition-colors"
+              className="font-bold text-[#F25C2A] hover:underline transition-colors"
             >
-              Create Account
+              Sign Up
             </Link>
           </div>
         </div>
@@ -313,9 +368,9 @@ export default function LoginPage() {
         <div className="mt-6 text-center">
           <Link
             to="/admin/login"
-            className="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors"
+            className="inline-flex items-center gap-1.5 text-[11px] text-neutral-400 hover:text-neutral-600 dark:hover:text-slate-300 transition-colors"
           >
-            <Shield className="h-3.5 w-3.5 text-orange-400" />
+            <Shield className="h-3 w-3 text-[#F25C2A]" />
             <span>Administrator Access Portal</span>
           </Link>
         </div>
