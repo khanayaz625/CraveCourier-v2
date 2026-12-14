@@ -183,7 +183,7 @@ export default function OrdersPage() {
         </button>
 
         <h1 className="text-base sm:text-lg font-black text-neutral-900 dark:text-slate-100 tracking-tight">
-          My Orders
+          My Orders 🛍️
         </h1>
 
         <div className="w-9" />

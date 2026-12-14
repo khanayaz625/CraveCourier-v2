@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import api from '../services/api';
 import SearchBar from '../components/SearchBar';
 import ProductCard from '../components/ProductCard';
@@ -8,13 +7,11 @@ import { ProductCardSkeleton, CategoryChipSkeleton } from '../components/Skeleto
 import { useAuthStore } from '../store/useAuthStore';
 import { useCartStore } from '../store/useCartStore';
 import {
-  Zap,
   ArrowRight,
   Flame,
   Award,
   Carrot,
   ShoppingBag,
-  Sparkles,
   ShieldCheck,
   Truck,
   Tag,
@@ -48,8 +45,10 @@ export default function HomePage() {
           const orders = res.data?.orders || [];
           const count = res.data?.pagination?.total ?? orders.length;
           if (count > 0) setHasPriorOrders(true);
-          const inProgress = orders.find(
-            (o) => o && !['delivered', 'cancelled'].includes(String(o.status || '').toLowerCase())
+          const inProgress = orders.find((o) =>
+            ['placed', 'confirmed', 'preparing', 'ready', 'picked_up', 'out_for_delivery'].includes(
+              String(o?.status || '').toLowerCase()
+            )
           );
           if (inProgress) setActiveOrder(inProgress);
         })
@@ -204,32 +203,47 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. Live Order Tracking Strip (shown when an order is active) */}
-      {activeOrder && (
-        <section aria-label="Live Order Status">
-          <div className="rounded-2xl bg-orange-50/90 dark:bg-slate-900 border border-orange-200/70 dark:border-slate-800 px-3.5 py-3 flex items-center justify-between gap-3 shadow-2xs">
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-              <span className="h-9 w-9 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-[#F25C2A] shadow-2xs flex-shrink-0">
-                <Bike className="h-4 w-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-neutral-900 dark:text-slate-100 truncate">
-                  Order on the way! Arriving in ~20 min
-                </p>
-                <div className="mt-1.5 h-1.5 w-full bg-neutral-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                  <div className="h-full w-2/3 bg-gradient-to-r from-[#F25C2A] to-amber-500 rounded-full" />
+      {/* 4. Live Order Tracking Strip (ONLY when customer has an active order in progress) */}
+      {activeOrder && (() => {
+        const st = String(activeOrder.status || '').toLowerCase();
+        const statusLabel =
+          st === 'out_for_delivery' || st === 'picked_up'
+            ? 'Order on the way! Arriving soon'
+            : st === 'preparing' || st === 'ready'
+            ? 'Kitchen is preparing your order'
+            : 'Order placed! Confirming with kitchen';
+        const progressPct =
+          st === 'out_for_delivery' || st === 'picked_up'
+            ? 'w-4/5'
+            : st === 'preparing' || st === 'ready'
+            ? 'w-3/5'
+            : 'w-1/4';
+        return (
+          <section aria-label="Live Order Status">
+            <div className="rounded-2xl bg-orange-50/90 dark:bg-slate-900 border border-orange-200/70 dark:border-slate-800 px-3.5 py-3 flex items-center justify-between gap-3 shadow-2xs">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <span className="h-9 w-9 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-[#F25C2A] shadow-2xs flex-shrink-0">
+                  <Bike className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-neutral-900 dark:text-slate-100 truncate">
+                    {statusLabel}
+                  </p>
+                  <div className="mt-1.5 h-1.5 w-full bg-neutral-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div className={`h-full ${progressPct} bg-gradient-to-r from-[#F25C2A] to-amber-500 rounded-full transition-all duration-500`} />
+                  </div>
                 </div>
               </div>
+              <Link
+                to={`/orders/${activeOrder._id}`}
+                className="whitespace-nowrap px-3.5 py-2 rounded-xl bg-neutral-900 dark:bg-[#F25C2A] text-white text-xs font-bold shadow-xs hover:opacity-95 flex-shrink-0"
+              >
+                Live Map
+              </Link>
             </div>
-            <Link
-              to={`/orders/${activeOrder._id}`}
-              className="whitespace-nowrap px-3.5 py-2 rounded-xl bg-neutral-900 dark:bg-[#F25C2A] text-white text-xs font-bold shadow-xs hover:opacity-95 flex-shrink-0"
-            >
-              Live Map
-            </Link>
-          </div>
-        </section>
-      )}
+          </section>
+        );
+      })()}
 
       {/* 2. Interactive Storefront Banners (if any active) */}
       {banners.length > 0 && (

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import api from '../services/api';
+import { useCartStore } from '../store/useCartStore';
 import ProductCard from '../components/ProductCard';
 import FilterDrawer from '../components/FilterDrawer';
 import SearchBar from '../components/SearchBar';
@@ -19,10 +20,26 @@ import {
   Star,
   Zap,
   Leaf,
+  ArrowRight,
+  ShoppingBag,
 } from 'lucide-react';
 
 export default function ProductListingPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const cartItems = useCartStore((state) => state.items);
+  const cartTotals = useCartStore((state) => state.totals);
+  const validCartItems = Array.isArray(cartItems)
+    ? cartItems.filter((it) => it && it.product && typeof it.product === 'object')
+    : [];
+  const cartCount = validCartItems.reduce((sum, it) => sum + (Number(it.quantity) || 1), 0);
+  const cartAmount =
+    cartTotals?.itemTotal > 0
+      ? cartTotals.itemTotal
+      : validCartItems.reduce((sum, it) => {
+          const p = it.product;
+          const unitPrice = p.discountPrice > 0 ? p.discountPrice : p.price || 0;
+          return sum + unitPrice * (Number(it.quantity) || 1);
+        }, 0);
 
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -159,87 +176,36 @@ export default function ProductListingPage() {
   ];
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-3.5 sm:px-4 py-4 sm:py-6 space-y-5 overflow-x-hidden">
-      {/* Redesigned Gradient Explore Banner */}
-      <section className="relative rounded-3xl bg-gradient-to-br from-[#FF541E] via-[#FF6B35] to-amber-500 p-5 sm:p-7 text-white shadow-glow overflow-hidden">
-        <div className="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/15 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-14 left-12 w-56 h-56 rounded-full bg-amber-300/20 blur-3xl" />
-
-        <div className="relative z-10 flex flex-col gap-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-bold tracking-wide">
-                <Compass className="h-3.5 w-3.5 text-amber-200" />
-                <span>CraveCourier Menu</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-black font-heading tracking-tight leading-tight">
-                Fresh Cravings Menu
-              </h1>
-              <p className="text-xs sm:text-sm text-orange-50/90 max-w-lg">
-                Hand-tossed pizzas, crispy burgers, loaded fries &amp; daily essentials delivered in ~20 mins.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 self-start bg-white/15 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/20 text-xs font-bold">
-              <Sparkles className="h-4 w-4 text-amber-200" />
-              <span>{pagination.total} Items Ready</span>
-            </div>
-          </div>
-
-          {/* Quick Mood Filter Pills inside Banner */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {quickMoods.map((m) => {
-              const Icon = m.icon;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={m.onClick}
-                  className={`flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all active:scale-95 ${
-                    m.active
-                      ? m.activeClass
-                      : 'bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-xs'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{m.label}</span>
-                </button>
-              );
-            })}
-          </div>
+    <div className="w-full max-w-6xl mx-auto px-3.5 sm:px-4 py-4 sm:py-6 space-y-4 overflow-x-hidden">
+      {/* Clean Dribbble-style Explore Menu Header */}
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-black font-heading text-neutral-900 dark:text-slate-100 tracking-tight">
+            Explore Menu 🍽️
+          </h1>
+          <p className="text-[11px] sm:text-xs text-neutral-500 dark:text-slate-400">
+            Fresh dishes, groceries &amp; wellness delivered fast
+          </p>
         </div>
-      </section>
+        <span className="px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-950/40 border border-orange-200/70 dark:border-orange-800 text-[11px] font-bold text-[#F25C2A]">
+          {pagination.total} Items
+        </span>
+      </div>
 
       {/* Search + Filter & Sort Bar */}
-      <div className="relative z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-neutral-200/80 dark:border-slate-800 shadow-soft flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
-        <div className="flex-1">
-          <SearchBar placeholder="Search pizzas, burgers, sandwiches, fries, groceries..." initialValue={search} />
-        </div>
+      <div className="relative z-30 space-y-2.5">
+        <SearchBar placeholder="Search dishes, pizzas, burgers, groceries..." initialValue={search} />
 
-        <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2.5 bg-gradient-to-r from-[#FF541E] to-[#FF7A00] hover:from-[#E03E00] hover:to-[#F56E00] text-white rounded-xl text-xs font-bold shadow-md shadow-orange-500/20 flex-shrink-0 transition-transform active:scale-95"
-          >
-            <Filter className="h-4 w-4" />
-            <span>Filters</span>
-            {activeFiltersCount > 0 && (
-              <span className="h-4 w-4 rounded-full bg-white text-[#FF541E] text-[10px] flex items-center justify-center font-black">
-                {activeFiltersCount}
-              </span>
-            )}
-          </button>
-
-          <div className="flex-1 sm:flex-none flex items-center space-x-1.5 bg-neutral-50 dark:bg-slate-800 border border-neutral-200 dark:border-slate-700 rounded-xl px-3 py-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center space-x-1.5 bg-white dark:bg-slate-900 border border-neutral-200/80 dark:border-slate-800 rounded-xl px-3 py-2 shadow-2xs">
             <ArrowUpDown className="h-3.5 w-3.5 text-neutral-400 flex-shrink-0" />
             <select
               value={sort}
               onChange={(e) => handleFilterChange('sort', e.target.value)}
-              className="w-full text-xs font-semibold text-neutral-800 dark:text-slate-200 bg-transparent border-none outline-none cursor-pointer pr-1"
+              className="text-xs font-semibold text-neutral-800 dark:text-slate-200 bg-transparent border-none outline-none cursor-pointer pr-1"
               aria-label="Sort products by"
             >
-              <option value="popular" className="dark:bg-slate-900">Most Popular</option>
+              <option value="popular" className="dark:bg-slate-900">Sort: Popular</option>
               <option value="bestseller" className="dark:bg-slate-900">Bestsellers First</option>
               <option value="discount" className="dark:bg-slate-900">Highest Discount</option>
               <option value="price-low" className="dark:bg-slate-900">Price: Low to High</option>
@@ -248,6 +214,15 @@ export default function ProductListingPage() {
               <option value="newest" className="dark:bg-slate-900">Newest Arrivals</option>
             </select>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-slate-900 border border-neutral-200/80 dark:border-slate-800 text-[#F25C2A] rounded-xl text-xs font-bold shadow-2xs hover:border-[#F25C2A] flex-shrink-0 transition-transform active:scale-95"
+          >
+            <Filter className="h-3.5 w-3.5" />
+            <span>Filter{activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ''}</span>
+          </button>
         </div>
       </div>
 
@@ -462,6 +437,30 @@ export default function ProductListingPage() {
           )}
         </div>
       </div>
+
+      {/* Floating View Cart Pill Bar (like Dribbble Menu mockup) */}
+      {cartCount > 0 && (
+        <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-28px)] max-w-md pointer-events-auto">
+          <Link
+            to="/cart"
+            className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-neutral-900 dark:bg-[#F25C2A] text-white shadow-2xl shadow-black/25 hover:opacity-95 active:scale-[0.99] transition-all"
+          >
+            <div className="flex items-center gap-2.5 text-xs font-bold">
+              <span className="h-7 w-7 rounded-xl bg-white/15 flex items-center justify-center">
+                <ShoppingBag className="h-4 w-4" />
+              </span>
+              <span>
+                {cartCount} {cartCount === 1 ? 'item' : 'items'} added &bull; ₹
+                {cartAmount % 1 === 0 ? cartAmount : cartAmount.toFixed(2)}
+              </span>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-black text-amber-300 dark:text-white">
+              <span>View Cart</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

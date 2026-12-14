@@ -136,10 +136,10 @@ export default function CartPage() {
       <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-slate-800">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-neutral-900 dark:text-slate-100 font-heading">
-            Your Order Basket
+            My Cart ({validItems.reduce((sum, it) => sum + (it.quantity || 1), 0)} items)
           </h1>
           <p className="text-xs text-neutral-500 dark:text-slate-400">
-            {validItems.reduce((sum, it) => sum + (it.quantity || 1), 0)} items selected
+            Review items, apply promo codes &amp; checkout
           </p>
         </div>
         <button
