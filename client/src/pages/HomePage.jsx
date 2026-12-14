@@ -27,7 +27,6 @@ import {
 export default function HomePage() {
   const { isAuthenticated } = useAuthStore();
   const [categories, setCategories] = useState([]);
-  const [banners, setBanners] = useState([]);
   const [sections, setSections] = useState({ deals: [], popular: [], groceries: [], medicines: [] });
   const [loading, setLoading] = useState(true);
   const [hasPriorOrders, setHasPriorOrders] = useState(false);
@@ -59,14 +58,12 @@ export default function HomePage() {
   useEffect(() => {
     const fetchHomeData = async () => {
       try {
-        const [catRes, featRes, bannerRes] = await Promise.all([
+        const [catRes, featRes] = await Promise.all([
           api.get('/categories'),
           api.get('/products/sections/featured'),
-          api.get('/banners').catch(() => ({ data: [] })),
         ]);
         setCategories(catRes.data || []);
         setSections(featRes.data || { deals: [], popular: [], groceries: [], medicines: [] });
-        setBanners(bannerRes.data || []);
       } catch (err) {
         console.error('Failed to load home catalog:', err);
       } finally {
@@ -244,37 +241,6 @@ export default function HomePage() {
           </section>
         );
       })()}
-
-      {/* 2. Interactive Storefront Banners (if any active) */}
-      {banners.length > 0 && (
-        <section aria-label="Promotional Specials" className="space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {banners.map((b) => (
-              <Link
-                key={b._id}
-                to={b.linkUrl || '/products'}
-                className="group relative rounded-3xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-300 h-40 border border-neutral-200/80 dark:border-slate-800"
-              >
-                <img
-                  src={b.imageUrl}
-                  alt={b.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-4 flex flex-col justify-end text-white">
-                  <span className="self-start px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-brand-500 mb-1">
-                    {b.badge || 'PROMO'}
-                  </span>
-                  <h3 className="font-heading font-black text-sm line-clamp-1 group-hover:text-amber-300 transition-colors">
-                    {b.title}
-                  </h3>
-                  <p className="text-[11px] text-neutral-200 line-clamp-1">{b.subtitle}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
 
       {/* 5. Popular Food Categories (Pill Chips) */}
       <section aria-labelledby="categories-heading" className="space-y-3">
