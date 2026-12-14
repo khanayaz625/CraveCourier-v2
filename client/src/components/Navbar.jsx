@@ -40,12 +40,14 @@ export default function Navbar() {
 
   const cartItemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = wishlistItems.length;
+  const firstName = user?.name ? user.name.split(' ')[0] : 'Foodie';
   const primaryAddress = Array.isArray(user?.addresses) && user.addresses.length > 0
     ? user.addresses.find((a) => a.isDefault) || user.addresses[0]
     : null;
-  const locationLabel = primaryAddress?.city
-    ? `${primaryAddress.city}${primaryAddress.state ? `, ${primaryAddress.state}` : ''}`
+  const locationLabel = primaryAddress
+    ? `${primaryAddress.street || primaryAddress.city || 'Chirgaon'}${primaryAddress.city && primaryAddress.street ? `, ${primaryAddress.city}` : ''}`
     : 'Chirgaon, Jhansi';
+  const addressTag = primaryAddress?.label || 'Home';
 
   const handleLogout = async () => {
     await logout();
@@ -56,31 +58,63 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-neutral-200/80 dark:border-slate-800 px-3.5 sm:px-4 pb-3 sm:py-3 safe-top shadow-soft transition-colors duration-200">
       <div className="max-w-6xl mx-auto">
         {/* ============================================================== */}
-        {/* MOBILE HEADER LAYOUT (Dribbble-inspired Location + Bell + Avatar) */}
+        {/* MOBILE HEADER LAYOUT (Avatar + Greeting/Location + Bell + Cart) */}
         {/* ============================================================== */}
         <div className="flex items-center justify-between w-full min-h-[44px] sm:hidden gap-2">
-          {/* Mobile Left: Location Pill */}
-          <Link to="/account" className="flex items-center gap-2.5 min-w-0 flex-shrink group">
-            <span className="h-9 w-9 rounded-full bg-brand-50 dark:bg-brand-950/60 border border-brand-200/70 dark:border-brand-800/70 flex items-center justify-center text-brand-500 flex-shrink-0 shadow-2xs">
-              <MapPin className="h-4 w-4" />
-            </span>
+          {/* Mobile Left: Avatar with online dot + Greeting & Location */}
+          <Link to="/account" className="flex items-center gap-2.5 min-w-0 flex-1 group">
+            <div className="relative flex-shrink-0">
+              <UserAvatar user={user} size="sm" />
+              <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
+            </div>
             <div className="min-w-0 leading-tight">
-              <span className="block text-[10px] font-semibold text-neutral-400 dark:text-slate-400">
-                Location
+              <span className="block text-xs font-black text-neutral-900 dark:text-slate-100 truncate">
+                Hi {firstName}, hungry? 👋
               </span>
-              <span className="flex items-center gap-1 text-xs font-black text-neutral-900 dark:text-slate-100 truncate max-w-[155px]">
-                <span className="truncate">{locationLabel}</span>
-                <ChevronDown className="h-3 w-3 text-neutral-400 flex-shrink-0" />
+              <span className="flex items-center gap-1 text-[10px] font-medium text-neutral-500 dark:text-slate-400 mt-0.5">
+                <MapPin className="h-3 w-3 text-[#F25C2A] flex-shrink-0" />
+                <span className="truncate max-w-[110px]">{locationLabel}</span>
+                <ChevronDown className="h-2.5 w-2.5 text-neutral-400 flex-shrink-0" />
+                <span className="px-1.5 py-0.2 rounded-md bg-neutral-100 dark:bg-slate-800 text-[9px] font-bold text-neutral-600 dark:text-slate-300 flex-shrink-0">
+                  {addressTag}
+                </span>
               </span>
             </div>
           </Link>
 
-          {/* Mobile Right: Theme Toggle, Notification Bell & User Avatar */}
+          {/* Mobile Right: Bell, Cart Badge & Theme Toggle */}
           <div className="flex items-center space-x-1.5 flex-shrink-0">
+            {isAuthenticated ? (
+              <>
+                <NotificationBell />
+
+                <Link
+                  to="/cart"
+                  className="relative h-9 w-9 rounded-full bg-white dark:bg-slate-800 border border-neutral-200/80 dark:border-slate-700 text-neutral-700 dark:text-slate-200 hover:border-[#F25C2A] transition-colors flex items-center justify-center shadow-2xs"
+                  title="View Cart"
+                  aria-label="View Cart"
+                >
+                  <ShoppingBag className="h-4 w-4" />
+                  {cartItemCount > 0 && (
+                    <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 rounded-full bg-[#F25C2A] text-white text-[9px] font-black flex items-center justify-center shadow-xs ring-2 ring-white dark:ring-slate-900">
+                      {cartItemCount > 99 ? '99+' : cartItemCount}
+                    </span>
+                  )}
+                </Link>
+              </>
+            ) : (
+              <Link
+                to="/login"
+                className="text-xs font-bold text-white bg-[#F25C2A] hover:bg-[#e04b1a] px-3 py-1.5 rounded-xl shadow-xs transition-colors whitespace-nowrap"
+              >
+                Sign In
+              </Link>
+            )}
+
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2 rounded-full bg-neutral-100/80 dark:bg-slate-800 text-neutral-600 dark:text-slate-300 hover:bg-neutral-200 dark:hover:bg-slate-700 transition-colors flex items-center justify-center"
+              className="h-9 w-9 rounded-full bg-neutral-100/80 dark:bg-slate-800 text-neutral-600 dark:text-slate-300 hover:bg-neutral-200 dark:hover:bg-slate-700 transition-colors flex items-center justify-center"
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               aria-label="Toggle Dark Mode"
             >
@@ -90,27 +124,6 @@ export default function Navbar() {
                 <Moon className="h-4 w-4 text-slate-600 animate-pop" />
               )}
             </button>
-
-            {isAuthenticated ? (
-              <>
-                <NotificationBell />
-
-                <Link
-                  to="/account"
-                  title="My Account"
-                  className="flex items-center justify-center p-0.5 rounded-full ring-2 ring-brand-500/20 hover:ring-brand-500 transition-all"
-                >
-                  <UserAvatar user={user} size="sm" />
-                </Link>
-              </>
-            ) : (
-              <Link
-                to="/login"
-                className="text-xs font-bold text-white bg-brand-500 hover:bg-brand-600 px-3 py-1.5 rounded-xl shadow-xs transition-colors whitespace-nowrap"
-              >
-                Sign In
-              </Link>
-            )}
           </div>
         </div>
 

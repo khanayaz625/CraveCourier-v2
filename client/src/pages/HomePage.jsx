@@ -6,6 +6,7 @@ import SearchBar from '../components/SearchBar';
 import ProductCard from '../components/ProductCard';
 import { ProductCardSkeleton, CategoryChipSkeleton } from '../components/SkeletonLoader';
 import { useAuthStore } from '../store/useAuthStore';
+import { useCartStore } from '../store/useCartStore';
 import {
   Zap,
   ArrowRight,
@@ -20,6 +21,10 @@ import {
   Leaf,
   Clock,
   Pill,
+  UtensilsCrossed,
+  Bike,
+  Heart,
+  SlidersHorizontal,
 } from 'lucide-react';
 
 export default function HomePage() {
@@ -28,17 +33,22 @@ export default function HomePage() {
   const [banners, setBanners] = useState([]);
   const [sections, setSections] = useState({ deals: [], popular: [], groceries: [], medicines: [] });
   const [loading, setLoading] = useState(true);
-  const [hasPriorOrders, setHasPriorOrders] = useState(false);
-
-  const firstName = user?.name ? user.name.split(' ')[0] : 'Foodie';
+  const [activeOrder, setActiveOrder] = useState(null);
+  const cartItems = useCartStore((state) => state.items);
+  const cartCount = Array.isArray(cartItems)
+    ? cartItems.filter((it) => it && it.product && typeof it.product === 'object').reduce((s, it) => s + (Number(it.quantity) || 1), 0)
+    : 0;
 
   useEffect(() => {
     if (isAuthenticated) {
       api
         .get('/orders/my-orders?limit=1')
         .then((res) => {
-          const count = res.data?.pagination?.total ?? (res.data?.orders?.length || 0);
-          if (count > 0) setHasPriorOrders(true);
+          const orders = res.data?.orders || [];
+          const inProgress = orders.find(
+            (o) => o && !['delivered', 'cancelled'].includes(String(o.status || '').toLowerCase())
+          );
+          if (inProgress) setActiveOrder(inProgress);
         })
         .catch(() => {});
     }
@@ -65,139 +75,158 @@ export default function HomePage() {
     fetchHomeData();
   }, []);
 
-  const quickMoodShortcuts = [
+  const quickActionRings = [
     {
-      title: 'Bestsellers',
-      sub: 'Most loved picks',
-      to: '/products?isBestseller=true',
-      icon: Flame,
-      bg: 'from-orange-500/15 to-rose-500/10 border-orange-200/80 dark:border-orange-900/50',
-      iconBg: 'bg-gradient-to-tr from-[#FF541E] to-[#FF7A00] text-white',
+      label: 'Menu',
+      to: '/products',
+      icon: UtensilsCrossed,
+      ringClass: 'border-[#F25C2A] bg-[#F25C2A] text-white shadow-md shadow-orange-500/25',
     },
     {
-      title: 'Under ₹149',
-      sub: 'Pocket-friendly',
-      to: '/products?maxPrice=149',
-      icon: Zap,
-      bg: 'from-amber-500/15 to-yellow-500/10 border-amber-200/80 dark:border-amber-900/50',
-      iconBg: 'bg-amber-500 text-white',
+      label: 'Track Order',
+      to: '/orders',
+      icon: Bike,
+      dot: true,
+      ringClass: 'border-orange-300 bg-orange-50 dark:bg-orange-950/40 text-[#F25C2A]',
     },
     {
-      title: 'Pure Veg',
-      sub: '100% vegetarian',
-      to: '/products?isVeg=true',
-      icon: Leaf,
-      bg: 'from-emerald-500/15 to-teal-500/10 border-emerald-200/80 dark:border-emerald-900/50',
-      iconBg: 'bg-emerald-500 text-white',
-    },
-    {
-      title: 'Hot Deals',
-      sub: 'Instant savings',
+      label: 'Offers',
       to: '/products?hasDiscount=true',
       icon: Tag,
-      bg: 'from-rose-500/15 to-pink-500/10 border-rose-200/80 dark:border-rose-900/50',
-      iconBg: 'bg-rose-500 text-white',
+      ringClass: 'border-amber-300 bg-amber-50 dark:bg-amber-950/40 text-amber-600',
+    },
+    {
+      label: 'Cart',
+      to: '/cart',
+      icon: ShoppingBag,
+      badge: cartCount,
+      ringClass: 'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200',
+    },
+    {
+      label: 'Bestsellers',
+      to: '/products?isBestseller=true',
+      icon: Flame,
+      ringClass: 'border-yellow-300 bg-yellow-50 dark:bg-yellow-950/40 text-amber-600',
+    },
+    {
+      label: 'Favorites',
+      to: '/wishlist',
+      icon: Heart,
+      ringClass: 'border-pink-300 bg-pink-50 dark:bg-pink-950/40 text-rose-500',
+    },
+    {
+      label: 'Pure Veg',
+      to: '/products?isVeg=true',
+      icon: Leaf,
+      ringClass: 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600',
     },
   ];
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-3.5 sm:px-4 py-3 sm:py-5 space-y-6 sm:space-y-10 pb-28 md:pb-12 overflow-x-hidden">
-      {/* 0. Top Greeting & Live Delivery Offer Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-neutral-200/80 dark:border-slate-800 rounded-2xl px-3.5 py-2.5 shadow-2xs">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="h-7 w-7 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center text-sm flex-shrink-0">
-            👋
-          </span>
-          <div className="min-w-0">
-            <p className="text-xs font-black text-neutral-900 dark:text-slate-100 truncate">
-              Hey {firstName}, hungry?
-            </p>
-            <p className="text-[10px] text-neutral-500 dark:text-slate-400 truncate">
-              Fresh from Pizza 65 &amp; Crave Hub
-            </p>
-          </div>
+    <div className="w-full max-w-6xl mx-auto px-3.5 sm:px-4 py-3 sm:py-5 space-y-5 sm:space-y-8 pb-28 md:pb-12 overflow-x-hidden">
+      {/* 1. Clean Search Bar + Filter Shortcut */}
+      <div className="flex items-center gap-2 relative z-30">
+        <div className="flex-1 min-w-0">
+          <SearchBar placeholder="Find food, drinks, grocery..." />
         </div>
-
         <Link
-          to="/policies"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800 text-[10px] font-black text-emerald-700 dark:text-emerald-300"
+          to="/products"
+          aria-label="Open menu filters"
+          className="h-11 w-11 rounded-2xl bg-white dark:bg-slate-900 border border-neutral-200/80 dark:border-slate-800 text-[#F25C2A] flex items-center justify-center shadow-2xs hover:border-[#F25C2A] transition-colors flex-shrink-0"
         >
-          <Sparkles className="h-3 w-3" />
-          <span>{hasPriorOrders ? '20-Min Express' : '1st Order: FREE Delivery'}</span>
+          <SlidersHorizontal className="h-4 w-4" />
         </Link>
       </div>
 
-      {/* 1. Dribbble-Inspired Soft Pastel Hero + Search */}
-      <section className="relative rounded-3xl sm:rounded-4xl bg-gradient-to-br from-emerald-50 via-lime-50/80 to-orange-50/80 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 border border-emerald-100/80 dark:border-slate-800 p-4 sm:p-8 text-neutral-900 dark:text-white shadow-soft">
-        <div className="absolute inset-0 overflow-hidden rounded-3xl sm:rounded-4xl pointer-events-none">
-          <div className="absolute right-[-30px] top-[-30px] w-56 h-56 rounded-full bg-emerald-300/20 dark:bg-emerald-500/10 blur-3xl" />
-          <div className="absolute left-[-20px] bottom-[-30px] w-56 h-56 rounded-full bg-orange-300/20 dark:bg-brand-500/10 blur-3xl" />
-        </div>
-
-        <div className="relative z-20 max-w-xl space-y-3 sm:space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-white/80 dark:bg-slate-800/80 border border-emerald-200/70 dark:border-slate-700 text-emerald-700 dark:text-emerald-300 shadow-2xs">
-            <Zap className="h-3.5 w-3.5 text-brand-500 animate-bounce" />
-            <span>20-Minute Express Hyperlocal Delivery</span>
-          </div>
-
-          <h1 className="text-xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight font-heading text-neutral-900 dark:text-white">
-            Delicious Food, Fresh &amp; Fast to Your Door
-          </h1>
-
-          <div className="pt-0.5 max-w-md relative z-30">
-            <SearchBar placeholder="Search pizzas, burgers, sandwiches, fries..." />
-          </div>
-
-          {/* Quick Craving Tag Chips */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]">
-            <span className="text-neutral-500 dark:text-slate-400 font-semibold mr-0.5">Trending:</span>
-            {['Margherita', 'Kulhad Pizza', 'Cheese Burger', 'Peri-Peri Fries'].map((tag) => (
+      {/* 2. Circular Quick-Action Story Rings */}
+      <section aria-label="Quick Actions">
+        <div className="flex items-start justify-between sm:justify-start gap-3.5 sm:gap-6 overflow-x-auto pb-1 scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-0.5">
+          {quickActionRings.map((ring) => {
+            const Icon = ring.icon;
+            return (
               <Link
-                key={tag}
-                to={`/products?search=${encodeURIComponent(tag)}`}
-                className="px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-slate-800 hover:bg-brand-500 hover:text-white text-neutral-700 dark:text-slate-200 border border-neutral-200/70 dark:border-slate-700 font-bold transition-colors shadow-2xs"
+                key={ring.label}
+                to={ring.to}
+                className="flex-shrink-0 flex flex-col items-center gap-1.5 group w-14 sm:w-16"
               >
-                {tag}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <div className="hidden lg:flex absolute right-10 bottom-3 items-center justify-center pointer-events-none drop-shadow-2xl z-10">
-          <img
-            src="/crave-courier-rider.png"
-            alt="Cravecourier Express Delivery"
-            className="h-44 w-auto object-contain"
-          />
-        </div>
-      </section>
-
-      {/* 1.5. New: 4-Tile Quick Craving Shortcuts */}
-      <section aria-label="Quick Cravings" className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
-        {quickMoodShortcuts.map((item) => {
-          const Icon = item.icon;
-          return (
-            <motion.div key={item.title} whileTap={{ scale: 0.95 }}>
-              <Link
-                to={item.to}
-                className={`flex items-center gap-3 p-3.5 rounded-2xl bg-gradient-to-br ${item.bg} border shadow-2xs hover:shadow-md transition-all`}
-              >
-                <span className={`h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm ${item.iconBg}`}>
-                  <Icon className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <span className="block text-xs sm:text-sm font-black text-neutral-900 dark:text-slate-100 truncate">
-                    {item.title}
-                  </span>
-                  <span className="block text-[10px] text-neutral-500 dark:text-slate-400 truncate">
-                    {item.sub}
-                  </span>
+                <div className="relative p-0.5 rounded-full border-2 border-transparent group-hover:scale-105 transition-transform">
+                  <div
+                    className={`h-12 w-12 sm:h-14 sm:w-14 rounded-full border-2 flex items-center justify-center shadow-2xs ${ring.ringClass}`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  {ring.dot && (
+                    <span className="absolute top-0 right-0 h-3 w-3 rounded-full bg-[#F25C2A] ring-2 ring-white dark:ring-slate-950" />
+                  )}
+                  {ring.badge > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] px-1 rounded-full bg-[#F25C2A] text-white text-[9px] font-black flex items-center justify-center ring-2 ring-white dark:ring-slate-950">
+                      {ring.badge > 99 ? '99+' : ring.badge}
+                    </span>
+                  )}
                 </div>
+                <span className="text-[10px] sm:text-[11px] font-semibold text-neutral-700 dark:text-slate-300 truncate w-full text-center">
+                  {ring.label}
+                </span>
               </Link>
-            </motion.div>
-          );
-        })}
+            );
+          })}
+        </div>
       </section>
+
+      {/* 3. Rich Dark Promo Hero Card */}
+      <section aria-label="Special Offer" className="relative rounded-3xl overflow-hidden bg-neutral-900 text-white shadow-xl min-h-[170px] sm:min-h-[210px] flex items-center">
+        <img
+          src="/images/products/veg-aloo-tikki-cheese-burger.jpg"
+          alt="Craving Something Special"
+          className="absolute inset-0 w-full h-full object-cover object-right opacity-70"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-neutral-950 via-neutral-950/85 to-transparent" />
+
+        <div className="relative z-10 p-5 sm:p-8 max-w-sm space-y-2.5">
+          <h1 className="text-lg sm:text-2xl font-black font-heading leading-snug">
+            Craving Something Special? 🍔
+          </h1>
+          <p className="text-xs sm:text-sm text-neutral-200 leading-relaxed">
+            Get <strong className="text-white">instant deals</strong> on fresh pizzas, burgers &amp; combos today!
+          </p>
+          <div className="pt-1">
+            <Link
+              to="/products?hasDiscount=true"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-neutral-900 text-xs font-black shadow-md hover:bg-neutral-100 active:scale-95 transition-all"
+            >
+              <span>Order Now</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Live Order Tracking Strip (shown when an order is active) */}
+      {activeOrder && (
+        <section aria-label="Live Order Status">
+          <div className="rounded-2xl bg-orange-50/90 dark:bg-slate-900 border border-orange-200/70 dark:border-slate-800 px-3.5 py-3 flex items-center justify-between gap-3 shadow-2xs">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <span className="h-9 w-9 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-[#F25C2A] shadow-2xs flex-shrink-0">
+                <Bike className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold text-neutral-900 dark:text-slate-100 truncate">
+                  Order on the way! Arriving in ~20 min
+                </p>
+                <div className="mt-1.5 h-1.5 w-full bg-neutral-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-full w-2/3 bg-gradient-to-r from-[#F25C2A] to-amber-500 rounded-full" />
+                </div>
+              </div>
+            </div>
+            <Link
+              to={`/orders/${activeOrder._id}`}
+              className="whitespace-nowrap px-3.5 py-2 rounded-xl bg-neutral-900 dark:bg-[#F25C2A] text-white text-xs font-bold shadow-xs hover:opacity-95 flex-shrink-0"
+            >
+              Live Map
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* 2. Interactive Storefront Banners (if any active) */}
       {banners.length > 0 && (
@@ -230,35 +259,27 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 3. Category Chips (Horizontal Scrollable) */}
+      {/* 5. Popular Food Categories (Pill Chips) */}
       <section aria-labelledby="categories-heading" className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <h2 id="categories-heading" className="text-base sm:text-xl font-black text-neutral-900 dark:text-slate-100 font-heading truncate">
-              Explore by Category
-            </h2>
-            <p className="text-xs text-neutral-400 hidden xs:block">Discover handpicked food and grocery selections</p>
-          </div>
+          <h2 id="categories-heading" className="text-base sm:text-xl font-black text-neutral-900 dark:text-slate-100 font-heading truncate">
+            Popular Food Categories
+          </h2>
           <Link
             to="/products"
-            className="whitespace-nowrap flex-shrink-0 text-xs font-bold text-brand-500 hover:text-brand-600 dark:text-brand-400 flex items-center gap-1 group py-1"
+            className="whitespace-nowrap flex-shrink-0 text-xs font-bold text-[#F25C2A] hover:opacity-80 flex items-center gap-1 group py-1"
           >
             <span>View All</span>
             <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </div>
 
-        <div className="flex items-start space-x-3.5 sm:space-x-5 overflow-x-auto pb-2 scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-0.5">
+        <div className="flex items-center space-x-2.5 overflow-x-auto pb-1.5 scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-0.5">
           <Link
             to="/products"
-            className="flex-shrink-0 flex flex-col items-center gap-1.5 group w-16 sm:w-20"
+            className="flex-shrink-0 flex items-center gap-2 bg-[#F25C2A] text-white rounded-full px-4 py-2 font-bold text-xs shadow-sm hover:opacity-95 transition-all"
           >
-            <span className="h-14 w-14 sm:h-16 sm:w-16 rounded-full bg-gradient-to-tr from-[#FF541E] to-[#FF7A00] text-white flex items-center justify-center text-xl shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform">
-              🔥
-            </span>
-            <span className="text-[11px] font-bold text-neutral-800 dark:text-slate-200 truncate w-full text-center">
-              All Menu
-            </span>
+            <span>🔥 All Menu</span>
           </Link>
 
           {loading ? (
@@ -276,23 +297,19 @@ export default function HomePage() {
               <Link
                 key={cat.slug || cat._id}
                 to={`/products?category=${cat.slug}`}
-                className="flex-shrink-0 flex flex-col items-center gap-1.5 group w-16 sm:w-20"
+                className="flex-shrink-0 flex items-center gap-2 bg-white dark:bg-slate-900 hover:bg-orange-50 dark:hover:bg-slate-800 border border-neutral-200/80 dark:border-slate-800 rounded-full pl-1.5 pr-3.5 py-1.5 font-bold text-xs text-neutral-800 dark:text-slate-200 shadow-2xs hover:border-[#F25C2A]/50 transition-all"
               >
-                <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-full p-1 bg-white dark:bg-slate-900 border border-neutral-200/80 dark:border-slate-800 shadow-soft group-hover:border-brand-400 group-hover:scale-105 transition-all overflow-hidden">
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = '/images/products/margherita-pizza.jpg';
-                    }}
-                    className="h-full w-full rounded-full object-cover"
-                  />
-                </div>
-                <span className="text-[11px] font-bold text-neutral-700 dark:text-slate-300 truncate w-full text-center">
-                  {cat.name}
-                </span>
+                <img
+                  src={cat.image}
+                  alt={cat.name}
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = '/images/products/margherita-pizza.jpg';
+                  }}
+                  className="h-6 w-6 rounded-full object-cover ring-1 ring-neutral-200 dark:ring-slate-700"
+                />
+                <span className="whitespace-nowrap">{cat.name}</span>
               </Link>
             ))
           )}
