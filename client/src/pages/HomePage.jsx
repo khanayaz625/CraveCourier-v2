@@ -28,11 +28,12 @@ import {
 } from 'lucide-react';
 
 export default function HomePage() {
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated } = useAuthStore();
   const [categories, setCategories] = useState([]);
   const [banners, setBanners] = useState([]);
   const [sections, setSections] = useState({ deals: [], popular: [], groceries: [], medicines: [] });
   const [loading, setLoading] = useState(true);
+  const [hasPriorOrders, setHasPriorOrders] = useState(false);
   const [activeOrder, setActiveOrder] = useState(null);
   const cartItems = useCartStore((state) => state.items);
   const cartCount = Array.isArray(cartItems)
@@ -45,6 +46,8 @@ export default function HomePage() {
         .get('/orders/my-orders?limit=1')
         .then((res) => {
           const orders = res.data?.orders || [];
+          const count = res.data?.pagination?.total ?? orders.length;
+          if (count > 0) setHasPriorOrders(true);
           const inProgress = orders.find(
             (o) => o && !['delivered', 'cancelled'].includes(String(o.status || '').toLowerCase())
           );
