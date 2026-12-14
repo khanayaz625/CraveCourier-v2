@@ -150,6 +150,7 @@ const orderSchema = new mongoose.Schema(
       itemTotal: { type: Number, required: true, min: 0 },
       tax: { type: Number, required: true, min: 0, default: 0 },
       deliveryFee: { type: Number, required: true, min: 0, default: 0 },
+      handlingFee: { type: Number, min: 0, default: 0 },
       couponDiscount: { type: Number, default: 0, min: 0 },
       grandTotal: { type: Number, required: true, min: 0 },
     },

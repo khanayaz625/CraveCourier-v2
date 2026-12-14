@@ -51,8 +51,9 @@ export default function CheckoutPage() {
   const [couponSuccess, setCouponSuccess] = useState('');
   const [applyingCoupon, setApplyingCoupon] = useState(false);
 
-  // Payment method state ('razorpay' | 'cod')
-  const [paymentMethod, setPaymentMethod] = useState('razorpay');
+  // Payment method state ('cod' | 'razorpay') - COD is default while Online is coming soon
+  const [paymentMethod, setPaymentMethod] = useState('cod');
+  const [onlinePaymentAlert, setOnlinePaymentAlert] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(null);
 
@@ -60,16 +61,19 @@ export default function CheckoutPage() {
   const [isRazorpayLoading, setIsRazorpayLoading] = useState(false);
   const [paymentError, setPaymentError] = useState(null);
 
-  const checkRadius = async (coords) => {
+  const checkRadius = async (coords, currentItemTotal = totals.itemTotal) => {
     const validCoords =
       Array.isArray(coords) && coords.length === 2 && (coords[0] !== 0 || coords[1] !== 0)
         ? coords
         : [78.8228, 25.5746];
     try {
-      const res = await api.post('/users/check-delivery-radius', { coordinates: validCoords });
+      const res = await api.post('/users/check-delivery-radius', {
+        coordinates: validCoords,
+        itemTotal: currentItemTotal,
+      });
       setDeliveryRadiusInfo(res.data);
     } catch {
-      setDeliveryRadiusInfo({ deliverable: true, distanceKm: 0.8, deliveryFee: 0, estimatedMinutes: 20 });
+      setDeliveryRadiusInfo({ deliverable: true, distanceKm: 1.5, deliveryFee: 20, estimatedMinutes: 20 });
     }
   };
 
@@ -268,19 +272,33 @@ export default function CheckoutPage() {
   const handlePlaceOrder = () => {
     setPaymentError(null);
     if (paymentMethod === 'razorpay') {
-      handlePayWithRazorpay();
-    } else if (paymentMethod === 'cod') {
-      handlePlaceCodOrder();
+      setOnlinePaymentAlert(true);
+      setPaymentMethod('cod');
+      return;
     }
+    handlePlaceCodOrder();
   };
 
-  const effectiveDeliveryFee = deliveryRadiusInfo
-    ? Number(deliveryRadiusInfo.deliveryFee ?? 0)
-    : totals.deliveryFee;
+  const netSubtotal = Math.max(0, Math.round((totals.itemTotal - (totals.couponDiscount || 0)) * 100) / 100);
+  const distKm = Number(deliveryRadiusInfo?.distanceKm ?? 0);
+  const standardDistanceFee = distKm <= 5 ? 20 : 20 + Math.ceil((distKm - 5) / 2) * 5;
+  const effectiveDeliveryFee =
+    totals.itemTotal <= 0
+      ? 0
+      : deliveryRadiusInfo
+      ? netSubtotal >= 100 && deliveryRadiusInfo.isFirstOrder
+        ? 0
+        : standardDistanceFee
+      : Number(totals.deliveryFee ?? 20);
+
+  const handlingFee =
+    totals.itemTotal > 0 && netSubtotal < 100
+      ? Math.max(0, Math.round((100 - (netSubtotal + effectiveDeliveryFee)) * 100) / 100)
+      : Number(totals.handlingFee ?? 0);
 
   const effectiveGrandTotal = Math.max(
     0,
-    Math.round((totals.itemTotal + effectiveDeliveryFee - (totals.couponDiscount || 0)) * 100) / 100
+    Math.round((netSubtotal + effectiveDeliveryFee + handlingFee) * 100) / 100
   );
 
   const formatMoney = (val) => {
@@ -665,62 +683,52 @@ export default function CheckoutPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-3">
-              {/* Razorpay Featured Option */}
+              {/* Online Payment Option (Coming Soon Alert) */}
               <button
                 type="button"
                 onClick={() => {
-                  setPaymentMethod('razorpay');
+                  setOnlinePaymentAlert(true);
+                  setPaymentMethod('cod');
                   setPaymentError(null);
                 }}
-                className={`w-full text-left rounded-2xl p-4 transition-all border-2 ${
-                  paymentMethod === 'razorpay'
-                    ? 'border-brand-500 bg-gradient-to-br from-orange-50/90 via-white to-amber-50/60 dark:from-brand-950/40 dark:via-slate-900 dark:to-slate-900 shadow-md shadow-brand-500/15'
-                    : 'border-neutral-200 dark:border-slate-800 bg-neutral-50/60 dark:bg-slate-800/40 hover:border-brand-300'
-                }`}
+                className="w-full text-left rounded-2xl p-4 transition-all border-2 border-neutral-200 dark:border-slate-800 bg-neutral-50/80 dark:bg-slate-800/40 hover:border-orange-300 opacity-90"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
-                    <span
-                      className={`mt-0.5 h-5 w-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
-                        paymentMethod === 'razorpay'
-                          ? 'border-brand-500 bg-brand-500 text-white'
-                          : 'border-neutral-300 dark:border-slate-600'
-                      }`}
-                    >
-                      {paymentMethod === 'razorpay' && <Check className="h-3 w-3 stroke-[3]" />}
-                    </span>
+                    <span className="mt-0.5 h-5 w-5 rounded-full border-2 border-neutral-300 dark:border-slate-600 flex items-center justify-center flex-shrink-0" />
 
                     <div className="space-y-1.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-black text-neutral-900 dark:text-slate-100">
-                          Pay Online via Razorpay
+                          Pay Online (UPI / Cards)
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#FF541E] to-[#FF7A00] text-white text-[9px] font-black uppercase tracking-wider">
-                          <Sparkles className="h-2.5 w-2.5" />
-                          Recommended
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[9px] font-black uppercase tracking-wider">
+                          Coming Soon
                         </span>
                       </div>
                       <p className="text-[11px] text-neutral-500 dark:text-slate-400">
-                        Instant confirmation with zero extra fees
+                        Online payment will be available soon — please pay via Cash on Delivery
                       </p>
-                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                        {['UPI', 'GPay', 'PhonePe', 'Paytm', 'NetBanking'].map((badge) => (
-                          <span
-                            key={badge}
-                            className="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-neutral-200/80 dark:border-slate-700 text-[10px] font-bold text-neutral-700 dark:text-slate-300"
-                          >
-                            {badge}
-                          </span>
-                        ))}
-                      </div>
                     </div>
                   </div>
 
-                  <span className="h-10 w-10 rounded-2xl bg-brand-100/80 dark:bg-brand-950/70 text-brand-600 dark:text-brand-400 flex items-center justify-center flex-shrink-0">
+                  <span className="h-10 w-10 rounded-2xl bg-neutral-200/70 dark:bg-slate-800 text-neutral-500 flex items-center justify-center flex-shrink-0">
                     <Zap className="h-5 w-5" />
                   </span>
                 </div>
               </button>
+
+              {onlinePaymentAlert && (
+                <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 p-3.5 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200 animate-pop">
+                  <AlertCircle className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-black">Please pay via Cash on Delivery</p>
+                    <p className="text-[11px] mt-0.5">
+                      Online payment feature is coming soon. Cash on Delivery (COD) has been selected for your order.
+                    </p>
+                  </div>
+                </div>
+              )}
 
               {/* Cash on Delivery Option */}
               <button
@@ -937,6 +945,14 @@ export default function CheckoutPage() {
                   {effectiveDeliveryFee === 0 ? 'FREE' : `₹${effectiveDeliveryFee}`}
                 </span>
               </div>
+              {handlingFee > 0 && (
+                <div className="flex justify-between text-neutral-500 dark:text-slate-400">
+                  <span>Handling Fee (Min ₹100 Order)</span>
+                  <span className="font-bold text-neutral-800 dark:text-slate-200">
+                    ₹{formatMoney(handlingFee)}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between text-neutral-500 dark:text-slate-400">
                 <span>Taxes &amp; Charges</span>
                 <span className="font-semibold text-emerald-600">₹0</span>

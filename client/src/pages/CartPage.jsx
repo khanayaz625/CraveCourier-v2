@@ -156,7 +156,7 @@ export default function CartPage() {
           <span className="font-bold text-neutral-800 dark:text-slate-200 flex items-center gap-2">
             <Truck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
             <span>
-              <strong className="text-emerald-700 dark:text-emerald-300">FREE Delivery</strong> within 1 km &bull; Flat <strong className="text-neutral-900 dark:text-white">₹20</strong> beyond 1 km &bull; <strong className="text-brand-600">0% Tax</strong> (No hidden fees)
+              <strong className="text-emerald-700 dark:text-emerald-300">1st Order (₹100+): FREE Delivery</strong> &bull; Standard: <strong className="text-neutral-900 dark:text-white">₹20</strong> up to 5 km (+₹5 per 2 km) &bull; Min Order ₹100
             </span>
           </span>
           <span className="self-start sm:self-auto text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950 px-2.5 py-0.5 rounded-full">
@@ -372,12 +372,24 @@ export default function CartPage() {
               <div className="flex justify-between">
                 <div>
                   <span>Delivery Fee</span>
-                  <span className="text-[10px] text-neutral-400 block">Free within 1km &bull; ₹20 beyond</span>
+                  <span className="text-[10px] text-neutral-400 block">Free on 1st order (₹100+) &bull; ₹20 up to 5 km</span>
                 </div>
                 <span className={`font-bold ${(totals?.deliveryFee || 0) === 0 ? 'text-emerald-600' : 'text-neutral-900 dark:text-slate-100'}`}>
                   {(totals?.deliveryFee || 0) === 0 ? 'FREE (₹0)' : `₹${totals?.deliveryFee}`}
                 </span>
               </div>
+
+              {(totals?.handlingFee || 0) > 0 && (
+                <div className="flex justify-between">
+                  <div>
+                    <span>Handling Fee</span>
+                    <span className="text-[10px] text-neutral-400 block">Min ₹100 order adjustment</span>
+                  </div>
+                  <span className="font-bold text-neutral-900 dark:text-slate-100">
+                    ₹{(totals?.handlingFee || 0) % 1 === 0 ? (totals?.handlingFee || 0) : (totals?.handlingFee || 0).toFixed(2)}
+                  </span>
+                </div>
+              )}
 
               <div className="flex justify-between">
                 <span>Taxes & Service Fee (0%)</span>

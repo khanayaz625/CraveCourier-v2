@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { stripe, isStripeConfigured } from '../config/stripe.js';
 import { razorpay, isRazorpayConfigured } from '../config/razorpay.js';
 import {
-  calculateDeliveryFeeByDistance,
+  calculateOrderCharges,
   isCustomerFirstOrder,
 } from '../utils/deliveryPricing.js';
 import { ENV } from '../config/env.js';
@@ -39,17 +39,27 @@ const calculateHaversineDistanceKm = (coord1, coord2) => {
   return Math.round(R * c * 10) / 10;
 };
 
-// Helper: Calculate delivery fee based on customer address & first-order status
-const computeDeliveryFee = (address, isFirstOrder = false) => {
-  if (isFirstOrder) return 0;
+// Helper: Calculate delivery fee, handling fee & grandTotal for customer address & first-order status
+const applyOrderChargesToCart = async (cart, address, userId) => {
+  const isFirstOrder = await isCustomerFirstOrder(Order, userId);
+  let distanceKm = 0;
   if (address?.coordinates?.coordinates && Array.isArray(address.coordinates.coordinates)) {
     const [lng, lat] = address.coordinates.coordinates;
     if (lng !== 0 || lat !== 0) {
-      const dist = calculateHaversineDistanceKm(STORE_HUB_COORDINATES, [lng, lat]);
-      return calculateDeliveryFeeByDistance(dist, false);
+      distanceKm = calculateHaversineDistanceKm(STORE_HUB_COORDINATES, [lng, lat]);
     }
   }
-  return 20; // Default delivery charge
+  const charges = calculateOrderCharges({
+    distanceKm,
+    isFirstOrder,
+    itemTotal: cart.totals.itemTotal,
+    couponDiscount: cart.totals.couponDiscount || 0,
+  });
+  cart.totals.deliveryFee = charges.deliveryFee;
+  cart.totals.handlingFee = charges.handlingFee;
+  cart.totals.tax = charges.tax;
+  cart.totals.grandTotal = charges.grandTotal;
+  return charges;
 };
 
 // Helper: Generate a collision-resistant human-friendly unique order number (e.g. CRV-849201-A3F9C1)
@@ -139,10 +149,7 @@ export const createPaymentIntent = asyncHandler(async (req, res) => {
   }
 
   // Apply distance-based delivery fee (Free <=1km, ₹20 >1km, 0 tax)
-  const deliveryFee = computeDeliveryFee(address, await isCustomerFirstOrder(Order, req.user._id));
-  cart.totals.deliveryFee = deliveryFee;
-  cart.totals.tax = 0;
-  cart.totals.grandTotal = Math.max(0, Math.round((cart.totals.itemTotal + deliveryFee - (cart.totals.couponDiscount || 0)) * 100) / 100);
+  await applyOrderChargesToCart(cart, address, req.user._id);
   await cart.save();
 
   // Grand total in cents for Stripe (smallest currency unit)
@@ -273,10 +280,7 @@ export const confirmStripePayment = asyncHandler(async (req, res) => {
   await cart.recalculateTotals();
 
   // Apply distance-based delivery fee (Free <=1km, ₹20 >1km, 0 tax)
-  const deliveryFee = computeDeliveryFee(address, await isCustomerFirstOrder(Order, req.user._id));
-  cart.totals.deliveryFee = deliveryFee;
-  cart.totals.tax = 0;
-  cart.totals.grandTotal = Math.max(0, Math.round((cart.totals.itemTotal + deliveryFee - (cart.totals.couponDiscount || 0)) * 100) / 100);
+  await applyOrderChargesToCart(cart, address, req.user._id);
 
   if (verifiedIntent) {
     const expectedAmountInCents = Math.round(cart.totals.grandTotal * 100);
@@ -383,10 +387,7 @@ export const createCodOrder = asyncHandler(async (req, res) => {
   }
 
   // Apply distance-based delivery fee (Free <=1km, ₹20 >1km, 0 tax)
-  const deliveryFee = computeDeliveryFee(address, await isCustomerFirstOrder(Order, req.user._id));
-  cart.totals.deliveryFee = deliveryFee;
-  cart.totals.tax = 0;
-  cart.totals.grandTotal = Math.max(0, Math.round((cart.totals.itemTotal + deliveryFee - (cart.totals.couponDiscount || 0)) * 100) / 100);
+  await applyOrderChargesToCart(cart, address, req.user._id);
 
   // 3. Build snapshot of items
   const snapshotItems = await buildOrderItemsSnapshot(cart.items);
@@ -726,10 +727,7 @@ export const createRazorpayOrder = asyncHandler(async (req, res) => {
     throw new ApiError(400, 'Please select or provide a valid delivery address.');
   }
 
-  const deliveryFee = computeDeliveryFee(address, await isCustomerFirstOrder(Order, req.user._id));
-  cart.totals.deliveryFee = deliveryFee;
-  cart.totals.tax = 0;
-  cart.totals.grandTotal = Math.max(0, Math.round((cart.totals.itemTotal + deliveryFee - (cart.totals.couponDiscount || 0)) * 100) / 100);
+  await applyOrderChargesToCart(cart, address, req.user._id);
   await cart.save();
 
   const amountInPaise = Math.round(cart.totals.grandTotal * 100);
@@ -829,10 +827,7 @@ export const verifyRazorpayPayment = asyncHandler(async (req, res) => {
   }
 
   await cart.recalculateTotals();
-  const deliveryFee = computeDeliveryFee(address, await isCustomerFirstOrder(Order, req.user._id));
-  cart.totals.deliveryFee = deliveryFee;
-  cart.totals.tax = 0;
-  cart.totals.grandTotal = Math.max(0, Math.round((cart.totals.itemTotal + deliveryFee - (cart.totals.couponDiscount || 0)) * 100) / 100);
+  await applyOrderChargesToCart(cart, address, req.user._id);
 
   // Verify live Razorpay order amount & ownership to prevent cart tampering between order creation & verify
   const isMockTestOrder = ENV.NODE_ENV === 'test' && razorpay_order_id.startsWith('order_test_');
@@ -884,6 +879,7 @@ export const verifyRazorpayPayment = asyncHandler(async (req, res) => {
       itemTotal: Number(cart.totals.itemTotal || 0),
       tax: Number(cart.totals.tax || 0),
       deliveryFee: Number(cart.totals.deliveryFee || 0),
+      handlingFee: Number(cart.totals.handlingFee || 0),
       couponDiscount: Number(cart.totals.couponDiscount || 0),
       grandTotal: Number(cart.totals.grandTotal || 0),
     },

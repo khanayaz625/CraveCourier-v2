@@ -211,7 +211,7 @@ export const deleteAddress = asyncHandler(async (req, res) => {
  * @access Public / Private
  */
 export const checkDeliveryRadius = asyncHandler(async (req, res) => {
-  const { coordinates } = req.body;
+  const { coordinates, itemTotal = 100 } = req.body;
 
   if (!coordinates || !Array.isArray(coordinates) || coordinates.length !== 2) {
     throw new ApiError(400, 'Valid GeoJSON coordinates [longitude, latitude] are required');
@@ -232,7 +232,7 @@ export const checkDeliveryRadius = asyncHandler(async (req, res) => {
 
   const isFirstOrder = await isCustomerFirstOrder(Order, userId);
   const estimatedMinutes = Math.min(45, Math.max(15, 15 + Math.round(distanceKm * 2.5)));
-  const deliveryFee = calculateDeliveryFeeByDistance(distanceKm, isFirstOrder);
+  const deliveryFee = calculateDeliveryFeeByDistance(distanceKm, isFirstOrder, itemTotal);
 
   return res.status(200).json(
     new ApiResponse(
@@ -248,10 +248,8 @@ export const checkDeliveryRadius = asyncHandler(async (req, res) => {
         destinationCoordinates: coordinates,
       },
       isDeliverable
-        ? isFirstOrder
-          ? 'First Order Offer: FREE Delivery regardless of distance!'
-          : deliveryFee === 0
-          ? `Great news! You are within 1 km (${distanceKm} km) — enjoy FREE Delivery!`
+        ? isFirstOrder && Number(itemTotal) >= 100
+          ? 'First Order Offer: FREE Delivery on orders ₹100+!'
           : `Address is ${distanceKm} km away — ₹${deliveryFee} Delivery Charge applies.`
         : `Sorry, this address is ${distanceKm}km away, which exceeds our ${MAX_DELIVERY_RADIUS_KM}km delivery zone.`
     )

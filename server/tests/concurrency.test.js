@@ -151,13 +151,14 @@ describe('Concurrency, Token Isolation & Delivery Pricing (50-100 Users)', () =>
   }, 30000);
 
   test('Delivery pricing tiers match policy for first and subsequent orders', () => {
-    expect(calculateDeliveryFeeByDistance(12, true)).toBe(0);
-    expect(calculateDeliveryFeeByDistance(0.8, false)).toBe(0);
-    expect(calculateDeliveryFeeByDistance(3.5, false)).toBe(20);
-    expect(calculateDeliveryFeeByDistance(5.0, false)).toBe(20);
-    expect(calculateDeliveryFeeByDistance(6.5, false)).toBe(30);
-    expect(calculateDeliveryFeeByDistance(8.0, false)).toBe(30);
-    expect(calculateDeliveryFeeByDistance(9.2, false)).toBe(40);
+    expect(calculateDeliveryFeeByDistance(12, true, 150)).toBe(0);
+    expect(calculateDeliveryFeeByDistance(0.8, false, 150)).toBe(20);
+    expect(calculateDeliveryFeeByDistance(3.5, false, 150)).toBe(20);
+    expect(calculateDeliveryFeeByDistance(5.0, false, 150)).toBe(20);
+    expect(calculateDeliveryFeeByDistance(6.5, false, 150)).toBe(25);
+    expect(calculateDeliveryFeeByDistance(7.0, false, 150)).toBe(25);
+    expect(calculateDeliveryFeeByDistance(8.5, false, 150)).toBe(30);
+    expect(calculateDeliveryFeeByDistance(4.0, true, 60)).toBe(20);
   });
 
   test('Unique mobile number enforcement & login via both Email and Mobile Number', async () => {

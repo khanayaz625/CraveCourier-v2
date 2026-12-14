@@ -50,6 +50,7 @@ const cartSchema = new mongoose.Schema(
       itemTotal: { type: Number, default: 0 },
       tax: { type: Number, default: 0 },
       deliveryFee: { type: Number, default: 0 },
+      handlingFee: { type: Number, default: 0 },
       couponDiscount: { type: Number, default: 0 },
       grandTotal: { type: Number, default: 0 },
     },
@@ -110,19 +111,28 @@ cartSchema.methods.recalculateTotals = async function () {
     }
   }
 
-  // Delivery Fee Calculation (Default ₹20, Free ₹0 if within 1km or empty)
+  // Delivery & Handling Fee Calculation (Min ₹100 order target, ₹20 default delivery)
+  const netSubtotal = Math.max(0, Math.round((itemTotal - couponDiscount) * 100) / 100);
   const deliveryFee = itemTotal === 0 ? 0 : 20;
+  const handlingFee =
+    itemTotal > 0 && netSubtotal < 100
+      ? Math.max(0, Math.round((100 - (netSubtotal + deliveryFee)) * 100) / 100)
+      : 0;
 
   // Tax calculation (0% - No tax or extra charges)
   const tax = 0;
 
   // Grand Total
-  const grandTotal = Math.max(0, Math.round((itemTotal + tax + deliveryFee - couponDiscount) * 100) / 100);
+  const grandTotal = Math.max(
+    0,
+    Math.round((netSubtotal + tax + deliveryFee + handlingFee) * 100) / 100
+  );
 
   this.totals = {
     itemTotal,
     tax,
     deliveryFee,
+    handlingFee,
     couponDiscount,
     grandTotal,
   };
